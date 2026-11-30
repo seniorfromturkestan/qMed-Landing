@@ -90,6 +90,8 @@ export interface TranslationSchema {
     titleSpan: string
     subtitle: string
     crumb: string
+    prev: string
+    next: string
   }
   trust: {
     title: string
@@ -259,6 +261,8 @@ export const translations: Record<Language, TranslationSchema> = {
       titleSpan: 'qMed AI',
       subtitle: 'Врачи, инженеры и специалисты по здравоохранению, которые создают платформу',
       crumb: 'Команда',
+      prev: 'Назад',
+      next: 'Вперёд',
     },
     trust: {
       title: 'Безопасность и ',
@@ -430,6 +434,8 @@ export const translations: Record<Language, TranslationSchema> = {
       titleSpan: 'qMed AI',
       subtitle: 'Платформаны жасайтын дәрігерлер, инженерлер және денсаулық сақтау мамандары',
       crumb: 'Команда',
+      prev: 'Артқа',
+      next: 'Алға',
     },
     trust: {
       title: 'Қауіпсіздік және ',
@@ -601,6 +607,8 @@ export const translations: Record<Language, TranslationSchema> = {
       titleSpan: 'qMed AI',
       subtitle: 'Physicians, engineers and healthcare experts building the platform',
       crumb: 'Team',
+      prev: 'Previous',
+      next: 'Next',
     },
     trust: {
       title: 'Security & ',
