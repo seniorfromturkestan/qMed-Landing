@@ -8,6 +8,7 @@ import ProductsSection from '../components/ProductsSection.vue'
 // import ProductPlatform from '../components/ProductPlatform.vue'
 // import ProductApp from '../components/ProductApp.vue'
 import AccordionSection from '../components/AccordionSection.vue'
+import TrustSection from '../components/TrustSection.vue'
 import PromoVideoBlock from '../components/PromoVideoBlock.vue'
 import MissionBlock from '../components/MissionBlock.vue'
 import BlogSection from '../components/BlogSection.vue'
@@ -63,6 +64,7 @@ useHead({
   <ProductsSection />
   <!-- <ProductPlatform /> -->
   <!-- <ProductApp /> -->
+  <TrustSection />
   <AccordionSection />
   <BlogSection />
   <NewsSection />
