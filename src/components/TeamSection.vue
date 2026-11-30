@@ -35,8 +35,8 @@ const crew = computed(() => people.value.filter((p) => !p.lead))
       </div>
 
       <!-- Руководители -->
-      <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        <div v-for="(p, i) in leads" :key="p.id" v-reveal="(i % 3) * 70" class="reveal">
+      <div class="mt-12 flex flex-wrap justify-center gap-5">
+        <div v-for="(p, i) in leads" :key="p.id" v-reveal="(i % 3) * 70" class="reveal w-full sm:w-[calc(50%-10px)] lg:w-[calc(33.333%-14px)]">
           <article class="group flex h-full min-h-[212px] overflow-hidden rounded-[20px] border border-white/10 bg-white/[0.04] backdrop-blur transition duration-500 ease-out hover:-translate-y-1.5 hover:border-primary/70 hover:bg-white/[0.07] hover:shadow-[0_30px_60px_rgba(27,89,248,0.3)]">
             <div class="relative w-[42%] shrink-0 overflow-hidden">
               <img

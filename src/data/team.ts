@@ -1,7 +1,7 @@
 /**
  * Команда qMed AI.
  * Фото: src/assets/team/<id>.jpg, формат 4:5 (480x600). Чтобы добавить человека, положите фото и допишите объект.
- * Состав и должности: презентация Demo Day (ноябрь 2026), имена на RU/KZ: презентация для МЗ РК.
+ * Состав: презентация для МЗ РК (16 человек), должности: презентация Demo Day (ноябрь 2026).
  */
 import type { Language } from '../locales/translations'
 
@@ -49,7 +49,7 @@ const members: TeamMember[] = [
     },
   },
   {
-    id: 'almas-kenessary', lead: true, hidden: true, // есть в презентации для МЗ РК, нет в презентации Demo Day
+    id: 'almas-kenessary', lead: true,
     name: { local: 'Алмас Кенесары', en: 'Almas Kenessary' },
     role: same('Co-founder / CBDO'),
     bio: {
