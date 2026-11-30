@@ -3,6 +3,7 @@ import { useHead } from '@unhead/vue'
 import HeroSection from '../components/HeroSection.vue'
 import MarqueeBanner from '../components/MarqueeBanner.vue'
 import FounderBlock from '../components/FounderBlock.vue'
+import TeamSection from '../components/TeamSection.vue'
 import StatsGrid from '../components/StatsGrid.vue'
 import ProductsSection from '../components/ProductsSection.vue'
 // import ProductPlatform from '../components/ProductPlatform.vue'
@@ -61,6 +62,7 @@ useHead({
   <PromoVideoBlock />
   <StatsGrid />
   <FounderBlock />
+  <TeamSection />
   <ProductsSection />
   <!-- <ProductPlatform /> -->
   <!-- <ProductApp /> -->

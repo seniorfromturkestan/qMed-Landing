@@ -85,6 +85,12 @@ export interface TranslationSchema {
     empty: string
     filters: { all: string; grant: string; accel: string; expert: string }
   }
+  team: {
+    title: string
+    titleSpan: string
+    subtitle: string
+    crumb: string
+  }
   trust: {
     title: string
     titleSpan: string
@@ -247,6 +253,12 @@ export const translations: Record<Language, TranslationSchema> = {
       otherSpan: 'новости',
       empty: 'В этой категории пока нет новостей',
       filters: { all: 'Все', grant: 'Гранты', accel: 'Акселерация и резидентство', expert: 'Экспертиза' },
+    },
+    team: {
+      title: 'Команда ',
+      titleSpan: 'qMed AI',
+      subtitle: 'Врачи, инженеры и специалисты по здравоохранению, которые создают платформу',
+      crumb: 'Команда',
     },
     trust: {
       title: 'Безопасность и ',
@@ -413,6 +425,12 @@ export const translations: Record<Language, TranslationSchema> = {
       empty: 'Бұл санатта әзірге жаңалық жоқ',
       filters: { all: 'Барлығы', grant: 'Гранттар', accel: 'Акселерация және резиденттік', expert: 'Сараптама' },
     },
+    team: {
+      title: 'Команда ',
+      titleSpan: 'qMed AI',
+      subtitle: 'Платформаны жасайтын дәрігерлер, инженерлер және денсаулық сақтау мамандары',
+      crumb: 'Команда',
+    },
     trust: {
       title: 'Қауіпсіздік және ',
       titleSpan: 'сәйкестік',
@@ -577,6 +595,12 @@ export const translations: Record<Language, TranslationSchema> = {
       otherSpan: 'news',
       empty: 'No news in this category yet',
       filters: { all: 'All', grant: 'Grants', accel: 'Acceleration & residency', expert: 'Expertise' },
+    },
+    team: {
+      title: 'The team behind ',
+      titleSpan: 'qMed AI',
+      subtitle: 'Physicians, engineers and healthcare experts building the platform',
+      crumb: 'Team',
     },
     trust: {
       title: 'Security & ',
