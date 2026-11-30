@@ -9,7 +9,7 @@ import ContactBanner from '../components/ContactBanner.vue'
 const store = useAppStore()
 
 useHead({
-  title: 'Новости qMed AI — гранты, акселерация, публикации',
+  title: 'Новости qMed AI - гранты, акселерация, публикации',
   link: [{ rel: 'canonical', href: 'https://qmedai.kz/news' }],
   meta: [
     {

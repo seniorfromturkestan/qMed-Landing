@@ -13,7 +13,7 @@ const router = useRouter()
 
 const article = computed(() => findNews(String(route.params.slug)))
 
-// Нет такой статьи — уводим в список
+// Нет такой статьи - уводим в список
 watch(
   article,
   (a) => {
@@ -25,7 +25,7 @@ watch(
 const pageUrl = computed(() => `https://qmedai.kz/news/${article.value?.slug ?? ''}`)
 
 useHead(() => ({
-  title: article.value ? `${article.value.title} — qMed AI` : 'Новости — qMed AI',
+  title: article.value ? `${article.value.title} - qMed AI` : 'Новости - qMed AI',
   link: [{ rel: 'canonical', href: pageUrl.value }],
   meta: [
     { name: 'description', content: article.value?.excerpt ?? '' },
@@ -55,7 +55,7 @@ async function copyLink(e: Event) {
     await navigator.clipboard.writeText(pageUrl.value)
     btn.textContent = store.t.blog.copied
   } catch {
-    /* clipboard недоступен — оставляем подпись */
+    /* clipboard недоступен - оставляем подпись */
   }
 }
 </script>
