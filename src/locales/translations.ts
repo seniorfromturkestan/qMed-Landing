@@ -263,13 +263,13 @@ export const translations: Record<Language, TranslationSchema> = {
     trust: {
       title: 'Безопасность и ',
       titleSpan: 'соответствие',
-      subtitle: 'Платформа прошла проверку информационной безопасности, включена в реестр доверенного ПО и защищена авторским правом',
+      subtitle: 'Платформа прошла проверку информационной безопасности, включена в реестр доверенных цифровых объектов и защищена авторским правом',
       number: '№',
       confirmed: 'Подтверждено',
       note: 'Данные пациентов обрабатываются в соответствии с законодательством РК о персональных данных и информационной безопасности.',
       documents: {
         ib: { title: 'Сертификат информационной безопасности', description: 'Испытания на соответствие требованиям информационной безопасности пройдены' },
-        registry: { title: 'Реестр доверенного ПО', description: 'qMed AI включён в реестр доверенного программного обеспечения и продукции электронной промышленности' },
+        registry: { title: 'Реестр доверенных цифровых объектов', description: 'qMed AI включён в реестр доверенных цифровых объектов' },
         copyright: { title: 'Авторское право на платформу', description: 'Свидетельство о государственной регистрации прав на объект авторского права' },
       },
     },
@@ -434,13 +434,13 @@ export const translations: Record<Language, TranslationSchema> = {
     trust: {
       title: 'Қауіпсіздік және ',
       titleSpan: 'сәйкестік',
-      subtitle: 'Платформа ақпараттық қауіпсіздік тексеруінен өтті, сенімді БҚ тізіліміне енгізілген және авторлық құқықпен қорғалған',
+      subtitle: 'Платформа ақпараттық қауіпсіздік тексеруінен өтті, сенімді цифрлық объектілер тізіліміне енгізілген және авторлық құқықпен қорғалған',
       number: '№',
       confirmed: 'Расталды',
       note: 'Пациенттердің деректері ҚР дербес деректер және ақпараттық қауіпсіздік туралы заңнамасына сәйкес өңделеді.',
       documents: {
         ib: { title: 'Ақпараттық қауіпсіздік сертификаты', description: 'Ақпараттық қауіпсіздік талаптарына сәйкестік сынақтарынан өтті' },
-        registry: { title: 'Сенімді БҚ тізілімі', description: 'qMed AI сенімді бағдарламалық қамтамасыз ету және электрондық өнеркәсіп өнімдерінің тізіліміне енгізілген' },
+        registry: { title: 'Сенімді цифрлық объектілер тізілімі', description: 'qMed AI сенімді цифрлық объектілер тізіліміне енгізілген' },
         copyright: { title: 'Платформаға авторлық құқық', description: 'Авторлық құқық объектісіне құқықтарды мемлекеттік тіркеу туралы куәлік' },
       },
     },
@@ -605,13 +605,13 @@ export const translations: Record<Language, TranslationSchema> = {
     trust: {
       title: 'Security & ',
       titleSpan: 'compliance',
-      subtitle: 'The platform has passed information security certification, is listed in the trusted software registry and is protected by copyright',
+      subtitle: 'The platform has passed information security certification, is listed in the registry of trusted digital objects and is protected by copyright',
       number: 'No.',
       confirmed: 'Verified',
       note: 'Patient data is processed in line with Kazakhstan’s personal data and information security legislation.',
       documents: {
         ib: { title: 'Information security certificate', description: 'Passed information security compliance testing' },
-        registry: { title: 'Trusted software registry', description: 'qMed AI is listed in the national registry of trusted software and electronics products' },
+        registry: { title: 'Registry of trusted digital objects', description: 'qMed AI is listed in the registry of trusted digital objects' },
         copyright: { title: 'Platform copyright', description: 'Certificate of state registration of copyright' },
       },
     },
