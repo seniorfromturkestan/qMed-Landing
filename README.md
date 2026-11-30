@@ -1,6 +1,90 @@
-# Vue 3 + TypeScript + Vite
+# qMed AI — Landing
 
-This template should help get you started developing with Vue 3 and TypeScript in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+Лендинг [qmedai.kz](https://qmedai.kz): презентация продуктов qMed AI, партнёры, сертификаты и форма заявки на демо. Поддерживает три языка — русский, казахский и английский.
 
-Learn more about the recommended Project Setup and IDE Support in the [Vue Docs TypeScript Guide](https://vuejs.org/guide/typescript/overview.html#project-setup).
-# qMed-Landing
+## Стек
+
+- **Vue 3** (`<script setup>`) + **TypeScript**
+- **Vite** — сборка и dev-сервер
+- **Vue Router** — маршрутизация (history mode)
+- **Pinia** — состояние (язык, меню, модалка демо)
+- **@unhead/vue** — мета-теги и заголовки страниц
+- **Tailwind CSS** — стили
+- **Netlify** — хостинг, редиректы и serverless-функции
+
+## Быстрый старт
+
+Нужен Node.js 20+.
+
+```bash
+npm install
+# создайте .env с переменными из таблицы ниже
+npm run dev            # http://localhost:5173
+```
+
+| Команда           | Что делает                                   |
+| ----------------- | -------------------------------------------- |
+| `npm run dev`     | Dev-сервер с hot reload                      |
+| `npm run build`   | Проверка типов (`vue-tsc`) и сборка в `dist` |
+| `npm run preview` | Локальный просмотр production-сборки         |
+
+## Переменные окружения
+
+| Переменная               | Где используется        | Назначение                                        |
+| ------------------------ | ----------------------- | ------------------------------------------------- |
+| `VITE_GOOGLE_SCRIPT_URL` | фронтенд (`DemoModal`)  | Google Apps Script, куда пишутся заявки на демо   |
+| `TELEGRAM_BOT_TOKEN`     | Netlify-функция         | Токен бота, который присылает заявки в Telegram   |
+| `TELEGRAM_CHAT_ID`       | Netlify-функция         | Чат, куда бот отправляет заявки                   |
+
+`.env` не коммитится. На проде переменные задаются в настройках сайта на Netlify.
+
+## Структура
+
+```
+src/
+  components/   секции лендинга (Hero, Products, News, Footer и т.д.)
+  views/        страницы: лендинг, список сертификатов, просмотр сертификата
+  router/       маршруты
+  stores/       Pinia store (язык, меню, модалка демо)
+  locales/      переводы RU / KZ / EN
+  data/         список сертификатов
+  directives/   v-reveal — анимация появления при скролле
+  assets/       изображения, логотипы партнёров, сертификаты
+public/
+  app.html      страница /app
+  *.pdf         публичная оферта и политика конфиденциальности (RU / KZ)
+  _redirects    правила редиректов Netlify
+netlify/
+  functions/telegram.cjs   отправка заявок в Telegram
+```
+
+## Маршруты
+
+| Путь            | Что открывается                                          |
+| --------------- | -------------------------------------------------------- |
+| `/`             | Лендинг                                                  |
+| `/certificates` | Список всех сертификатов                                 |
+| `/<номер>`      | Отдельный сертификат, например `/053`                    |
+| `/app`          | Статическая страница `public/app.html`                   |
+| `/investors/*`  | Проксируется на [investors.qmedai.kz](https://investors.qmedai.kz) |
+| `/api/*`        | Netlify-функции                                          |
+
+Старые домены `qmed.kz` и `qbots.kz` перенаправляются на `qmedai.kz` с кодом 301.
+
+## Как это работает
+
+### Заявка на демо
+
+Форма в `DemoModal.vue` отправляет данные в два места: в Google-таблицу через `VITE_GOOGLE_SCRIPT_URL` и в Telegram через функцию `/.netlify/functions/telegram`.
+
+### Сертификаты
+
+Сертификаты подхватываются из `src/assets/certificates` автоматически. Чтобы добавить новый, положите туда файл, в имени которого только номер (`053.png`, `.jpg`, `.jpeg` или `.webp`), и задеплойте. Сертификат появится на странице `/053` и в списке `/certificates`.
+
+### Переводы
+
+Все тексты лежат в `src/locales/translations.ts`. Новый ключ нужно добавить в интерфейс и во все три языка, иначе сборка не пройдёт проверку типов.
+
+## Деплой
+
+Деплой идёт на Netlify, настройки в `netlify.toml`: команда сборки `npm run build`, публикуется папка `dist`, функции берутся из `netlify/functions`.
