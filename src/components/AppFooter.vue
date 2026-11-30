@@ -6,10 +6,11 @@ import logoWithoutBg from '../assets/Logo_without_bg.png'
 const store = useAppStore()
 
 const footerLinks = computed(() => [
-  { label: store.t.header.nav.platform, href: '#platform' },
-  { label: store.t.header.nav.features, href: '#features' },
-  { label: store.t.header.nav.scenarios, href: '#scenarios' },
-  { label: store.t.header.nav.faq, href: '#faq' },
+  { label: store.t.header.nav.platform, href: '/#platform' },
+  { label: store.t.header.nav.features, href: '/#features' },
+  { label: store.t.header.nav.scenarios, href: '/#scenarios' },
+  { label: store.t.header.nav.faq, href: '/#faq' },
+  { label: store.t.blog.crumb, href: '/news' },
 ])
 
 const legalDocs = {

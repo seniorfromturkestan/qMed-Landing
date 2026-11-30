@@ -5,9 +5,10 @@ import { useAppStore } from '../stores/appStore'
 const store = useAppStore()
 
 const links = computed(() => [
-  { label: store.t.header.nav.platform, href: '#platform' },
-  { label: store.t.header.nav.features, href: '#features' },
-  { label: store.t.header.nav.faq, href: '#faq' },
+  { label: store.t.header.nav.platform, href: '/#platform' },
+  { label: store.t.header.nav.features, href: '/#features' },
+  { label: store.t.header.nav.faq, href: '/#faq' },
+  { label: store.t.blog.crumb, href: '/news' },
 ])
 
 const phones = ['+7 (778) 488-21-31']

@@ -2,7 +2,10 @@ import { createRouter, createWebHistory } from 'vue-router'
 import LandingView from '../views/LandingView.vue'
 import ImageView from '../views/ImageView.vue'
 import CertificatesView from '../views/CertificatesView.vue'
+import NewsListView from '../views/NewsListView.vue'
+import NewsArticleView from '../views/NewsArticleView.vue'
 import { certificates } from '../data/certificates'
+import { revealInViewport } from '../directives/reveal'
 
 const certificateRoutes = certificates.map((c) => ({
   path: `/${c.id}`,
@@ -23,6 +26,16 @@ const routes = [
     component: LandingView,
   },
   {
+    path: '/news',
+    name: 'news',
+    component: NewsListView,
+  },
+  {
+    path: '/news/:slug',
+    name: 'news-article',
+    component: NewsArticleView,
+  },
+  {
     path: '/certificates',
     name: 'certificates',
     component: CertificatesView,
@@ -35,7 +48,18 @@ const routes = [
 export const router = createRouter({
   history: createWebHistory(),
   routes,
-  scrollBehavior(_to, _from, savedPosition) {
-    return savedPosition ?? { top: 0 }
+  scrollBehavior(to, _from, savedPosition) {
+    if (savedPosition) return savedPosition
+    // Якоря вида /#platform работают и при переходе с других страниц (например, из /news)
+    if (to.hash) {
+      // Даём странице отрисоваться, затем прыгаем к якорю с учётом фиксированной шапки
+      return new Promise((resolve) => setTimeout(() => resolve({ el: to.hash, top: 70 }), 50))
+    }
+    return { top: 0 }
   },
+})
+
+// После перехода (в т.ч. к якорю) показываем элементы, уже попавшие во viewport
+router.afterEach(() => {
+  setTimeout(revealInViewport, 200)
 })

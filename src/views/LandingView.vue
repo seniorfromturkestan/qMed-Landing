@@ -10,6 +10,7 @@ import ProductsSection from '../components/ProductsSection.vue'
 import AccordionSection from '../components/AccordionSection.vue'
 import PromoVideoBlock from '../components/PromoVideoBlock.vue'
 import MissionBlock from '../components/MissionBlock.vue'
+import BlogSection from '../components/BlogSection.vue'
 import NewsSection from '../components/NewsSection.vue'
 import ContactBanner from '../components/ContactBanner.vue'
 
@@ -63,6 +64,7 @@ useHead({
   <!-- <ProductPlatform /> -->
   <!-- <ProductApp /> -->
   <AccordionSection />
+  <BlogSection />
   <NewsSection />
   <ContactBanner />
 </template>
