@@ -3,6 +3,8 @@
  * Чтобы добавить новость — допишите объект в начало массива `news`.
  * Тексты статей хранятся как HTML (разметка: <p>, <h2>, <ul><li>, <div class="highlight">, <div class="facts">).
  */
+import grantPhoto from '../assets/news/grant-akimata-2026.jpg'
+
 export type NewsCategory = 'grant' | 'accel' | 'expert'
 
 export interface NewsItem {
@@ -41,8 +43,8 @@ export interface NewsItem {
 export const news: NewsItem[] = [
   {
     slug: 'grant-akimata-almaty-2026',
-    imageCaption: 'Вручение сертификатов победителям. Фото: пресс-служба акимата г. Алматы',
-    image: 'https://cdnnow-kz.kursiv.media/wp-content/uploads/2026/11/ef8b75cac050a19db3fe.jpg',
+    imageCaption: 'Научный руководитель проекта Кайрат Давлетов получает сертификат победителя конкурса. Алматы, 11 ноября 2026 года',
+    image: grantPhoto,
     category: 'grant',
     categoryLabel: 'Грант',
     source: 'qMed AI',
