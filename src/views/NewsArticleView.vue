@@ -64,7 +64,7 @@ async function copyLink(e: Event) {
   <template v-if="article">
     <!-- Шапка статьи -->
     <section class="border-b border-black/10 bg-[#f7f7f7]">
-      <div class="mx-auto max-w-container px-5 py-10 md:py-14">
+      <div class="mx-auto max-w-container px-5 pt-10 pb-16 md:pt-14 md:pb-20">
         <div class="mx-auto max-w-[720px]">
           <nav class="flex flex-wrap items-center gap-2 text-[13px] text-black/50" aria-label="breadcrumb">
             <RouterLink to="/" class="transition hover:text-primary">{{ store.t.blog.home }}</RouterLink>
@@ -92,6 +92,18 @@ async function copyLink(e: Event) {
     <!-- Тело статьи -->
     <section class="bg-white">
       <div class="mx-auto max-w-container px-5">
+        <!-- Обложка -->
+        <figure v-if="article.image" class="mx-auto -mt-8 max-w-[960px] md:-mt-10">
+          <img
+            :src="article.image"
+            :alt="article.title"
+            class="aspect-[16/9] w-full rounded-[16px] object-cover shadow-[0_15px_40px_rgba(0,0,0,0.12)]"
+          />
+          <figcaption v-if="article.imageCaption" class="mt-3 text-center text-[13px] text-black/40">
+            {{ article.imageCaption }}
+          </figcaption>
+        </figure>
+
         <article class="article mx-auto max-w-[720px] py-12" v-html="article.body" />
 
         <div class="mx-auto max-w-[720px]">

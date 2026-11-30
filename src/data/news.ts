@@ -30,6 +30,8 @@ export interface NewsItem {
   sourceUrl?: string
   /** Фото-обложка. Если не задана — используется градиент `cover` */
   image?: string
+  /** Подпись под фото на странице статьи */
+  imageCaption?: string
   /** Вариант градиентной обложки: 1–4 */
   cover: 1 | 2 | 3 | 4
   /** Крупная надпись на градиентной обложке */
@@ -39,6 +41,8 @@ export interface NewsItem {
 export const news: NewsItem[] = [
   {
     slug: 'grant-akimata-almaty-2026',
+    imageCaption: 'Вручение сертификатов победителям. Фото: пресс-служба акимата г. Алматы',
+    image: 'https://cdnnow-kz.kursiv.media/wp-content/uploads/2026/11/ef8b75cac050a19db3fe.jpg',
     category: 'grant',
     categoryLabel: 'Грант',
     source: 'qMed AI',
@@ -76,6 +80,8 @@ export const news: NewsItem[] = [
   },
   {
     slug: 'sgp-life-sciences-2026',
+    imageCaption: 'Иллюстрация: блог qBots на Astana Hub',
+    image: 'https://cdn.astanahub.com/media/qMed_AI_%D0%B7%D0%B0%D0%B2%D0%B5%D1%80%D1%88%D0%B8%D0%BB_%D0%B0%D0%BA%D1%81%D0%B5%D0%BB%D0%B5%D1%80%D0%B0%D1%86%D0%B8%D1%8E_SGP_Life_Sciences_2026.png',
     category: 'accel',
     categoryLabel: 'Акселерация',
     source: 'Astana Hub',
@@ -111,6 +117,8 @@ export const news: NewsItem[] = [
   },
   {
     slug: 'rezident-kaznmu',
+    imageCaption: 'Иллюстрация: блог qBots на Astana Hub',
+    image: 'https://cdn.astanahub.com/media/cropped-image_rnnwRce.jpg',
     category: 'accel',
     categoryLabel: 'Резидентство',
     source: 'Astana Hub',
@@ -141,6 +149,8 @@ export const news: NewsItem[] = [
   },
   {
     slug: 'ii-v-zdravookhranenii',
+    imageCaption: 'Иллюстрация: блог qBots на Astana Hub',
+    image: 'https://cdn.astanahub.com/media/%D0%98%D1%81%D0%BA%D1%83%D1%81%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9_%D0%B8%D0%BD%D1%82%D0%B5%D0%BB%D0%BB%D0%B5%D0%BA%D1%82_%D0%B2_%D0%B7%D0%B4%D1%80%D0%B0%D0%B2%D0%BE%D0%BE%D1%85%D1%80%D0%B0%D0%BD%D0%B5%D0%BD%D0%B8%D0%B8.png',
     category: 'expert',
     categoryLabel: 'Экспертиза',
     source: 'Astana Hub',
