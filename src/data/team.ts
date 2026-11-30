@@ -33,12 +33,6 @@ const members: TeamMember[] = [
     },
   },
   {
-    id: 'leyla-muratbekqyzy', lead: true,
-    name: { local: 'Лейла Мұратбекқызы', en: 'Leyla Muratbekqyzy' },
-    role: same('CPO / Co-founder'),
-    bio: { RU: '5 лет в разработке цифровых продуктов', KZ: 'Цифрлық өнімдер саласында 5 жыл тәжірибе', EN: '5 years in digital product' },
-  },
-  {
     id: 'salim-berkinbayev', lead: true,
     name: { local: 'Сәлім Беркінбаев', en: 'Salim Berkinbayev' },
     role: { RU: 'Co-founder / Главный методолог', KZ: 'Co-founder / Бас әдіскер', EN: 'Co-founder / Chief Methodologist' },
@@ -81,6 +75,12 @@ const members: TeamMember[] = [
   },
   { id: 'gulnara-dzhunusbekova', name: { local: 'Гульнара Джунусбекова', en: 'Gulnara Dzhunusbekova' }, role: { RU: 'Д. м. н., профессор', KZ: 'М. ғ. д., профессор', EN: 'Doctor of Medical Sciences, Professor' } },
   { id: 'nurmukhammed-nurbek', name: { local: 'Нұрмұхаммед Нұрбек', en: 'Nurmukhammed Nurbek' }, role: same('Head of Implementation') },
+  {
+    id: 'leyla-muratbekqyzy',
+    name: { local: 'Лейла Мұратбекқызы', en: 'Leyla Muratbekqyzy' },
+    role: same('CPO / Co-founder'),
+    bio: { RU: '5 лет в разработке цифровых продуктов', KZ: 'Цифрлық өнімдер саласында 5 жыл тәжірибе', EN: '5 years in digital product' },
+  },
   { id: 'aizada-amankeldi', name: { local: 'Айзада Аманкелді', en: 'Aizada Amankeldi' }, role: same('Project Manager') },
   { id: 'aigerim-zheksembayeva', name: { local: 'Айгерим Жексембаева', en: 'Aigerim Zheksembayeva' }, role: { RU: 'Финансист', KZ: 'Қаржыгер', EN: 'Financier' } },
   { id: 'akbota-smail', name: { local: 'Ақбота Смаил', en: 'Akbota Smail' }, role: same('Graphic Designer') },
