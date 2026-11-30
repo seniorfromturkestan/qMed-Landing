@@ -89,14 +89,10 @@ export interface TranslationSchema {
     title: string
     titleSpan: string
     subtitle: string
-    regulatory: string
-    integrations: string
     number: string
     confirmed: string
     note: string
-    status: { done: string; inProgress: string; planned: string }
     documents: Record<'ib' | 'registry' | 'copyright', { title: string; description: string }>
-    systems: Record<string, string>
   }
   contactBanner: {
     title: string
@@ -255,27 +251,14 @@ export const translations: Record<Language, TranslationSchema> = {
     trust: {
       title: 'Безопасность и ',
       titleSpan: 'соответствие',
-      subtitle: 'qMed AI прошёл проверку информационной безопасности и подключён к государственным медицинским информационным системам',
-      regulatory: 'Регуляторная готовность',
-      integrations: 'Интеграционный контур',
+      subtitle: 'Платформа прошла проверку информационной безопасности, включена в реестр доверенного ПО и защищена авторским правом',
       number: '№',
       confirmed: 'Подтверждено',
       note: 'Данные пациентов обрабатываются в соответствии с законодательством РК о персональных данных и информационной безопасности.',
-      status: { done: 'Доступ получен', inProgress: 'Проводится интеграция', planned: 'Планируется' },
       documents: {
         ib: { title: 'Сертификат информационной безопасности', description: 'Испытания на соответствие требованиям информационной безопасности пройдены' },
         registry: { title: 'Реестр доверенного ПО', description: 'qMed AI включён в реестр доверенного программного обеспечения и продукции электронной промышленности' },
         copyright: { title: 'Авторское право на платформу', description: 'Свидетельство о государственной регистрации прав на объект авторского права' },
-      },
-      systems: {
-        'КДП': 'Контроль доступа к персональным данным',
-        'РПН': 'Регистр прикреплённого населения',
-        'ЭРДБ': 'Электронный регистр диспансерных больных',
-        'СУР': 'Система управления ресурсами',
-        'ИСЛО': 'Информационная система лекарственного обеспечения',
-        'Digital ID': 'Безопасный вход и электронная подпись (Digital ID, eGov QR)',
-        'ЕГМИС': 'Единая государственная медицинская информационная система',
-        'ЛИС': 'Лабораторные ИС: Info Lab, K-lab, ОЛИМП, Sapa Lab и др.',
       },
     },
     contactBanner: {
@@ -433,27 +416,14 @@ export const translations: Record<Language, TranslationSchema> = {
     trust: {
       title: 'Қауіпсіздік және ',
       titleSpan: 'сәйкестік',
-      subtitle: 'qMed AI ақпараттық қауіпсіздік тексеруінен өтті және мемлекеттік медициналық ақпараттық жүйелерге қосылған',
-      regulatory: 'Реттеуші дайындық',
-      integrations: 'Интеграциялық контур',
+      subtitle: 'Платформа ақпараттық қауіпсіздік тексеруінен өтті, сенімді БҚ тізіліміне енгізілген және авторлық құқықпен қорғалған',
       number: '№',
       confirmed: 'Расталды',
       note: 'Пациенттердің деректері ҚР дербес деректер және ақпараттық қауіпсіздік туралы заңнамасына сәйкес өңделеді.',
-      status: { done: 'Қолжетімділік алынды', inProgress: 'Интеграция жүргізілуде', planned: 'Жоспарлануда' },
       documents: {
         ib: { title: 'Ақпараттық қауіпсіздік сертификаты', description: 'Ақпараттық қауіпсіздік талаптарына сәйкестік сынақтарынан өтті' },
         registry: { title: 'Сенімді БҚ тізілімі', description: 'qMed AI сенімді бағдарламалық қамтамасыз ету және электрондық өнеркәсіп өнімдерінің тізіліміне енгізілген' },
         copyright: { title: 'Платформаға авторлық құқық', description: 'Авторлық құқық объектісіне құқықтарды мемлекеттік тіркеу туралы куәлік' },
-      },
-      systems: {
-        'КДП': 'Дербес деректерге қолжетімділікті бақылау',
-        'РПН': 'Тіркелген халық тізілімі',
-        'ЭРДБ': 'Диспансерлік науқастардың электрондық тізілімі',
-        'СУР': 'Ресурстарды басқару жүйесі',
-        'ИСЛО': 'Дәрілік қамтамасыз ету ақпараттық жүйесі',
-        'Digital ID': 'Қауіпсіз кіру және электрондық қолтаңба (Digital ID, eGov QR)',
-        'ЕГМИС': 'Бірыңғай мемлекеттік медициналық ақпараттық жүйе',
-        'ЛИС': 'Зертханалық АЖ: Info Lab, K-lab, ОЛИМП, Sapa Lab және т.б.',
       },
     },
     contactBanner: {
@@ -611,27 +581,14 @@ export const translations: Record<Language, TranslationSchema> = {
     trust: {
       title: 'Security & ',
       titleSpan: 'compliance',
-      subtitle: 'qMed AI has passed information security certification and is connected to national health information systems',
-      regulatory: 'Regulatory readiness',
-      integrations: 'Integration landscape',
+      subtitle: 'The platform has passed information security certification, is listed in the trusted software registry and is protected by copyright',
       number: 'No.',
       confirmed: 'Verified',
       note: 'Patient data is processed in line with Kazakhstan’s personal data and information security legislation.',
-      status: { done: 'Access granted', inProgress: 'Integration in progress', planned: 'Planned' },
       documents: {
         ib: { title: 'Information security certificate', description: 'Passed information security compliance testing' },
         registry: { title: 'Trusted software registry', description: 'qMed AI is listed in the national registry of trusted software and electronics products' },
         copyright: { title: 'Platform copyright', description: 'Certificate of state registration of copyright' },
-      },
-      systems: {
-        'КДП': 'Personal data access control',
-        'РПН': 'Registry of attached population',
-        'ЭРДБ': 'Electronic registry of dispensary patients',
-        'СУР': 'Resource management system',
-        'ИСЛО': 'Drug supply information system',
-        'Digital ID': 'Secure sign-in and e-signature (Digital ID, eGov QR)',
-        'ЕГМИС': 'Unified national health information system',
-        'ЛИС': 'Laboratory systems: Info Lab, K-lab, OLIMP, Sapa Lab, etc.',
       },
     },
     contactBanner: {
