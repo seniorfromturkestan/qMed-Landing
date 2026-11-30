@@ -5,6 +5,7 @@ import { useAppStore } from '../stores/appStore'
 import { news, type NewsCategory } from '../data/news'
 import NewsCard from '../components/NewsCard.vue'
 import ContactBanner from '../components/ContactBanner.vue'
+import PressCards from '../components/PressCards.vue'
 
 const store = useAppStore()
 
@@ -87,6 +88,21 @@ const rest = computed(() => visible.value.slice(1))
       </div>
 
       <p v-if="!visible.length" class="mt-16 text-center text-black/50">{{ store.t.blog.empty }}</p>
+    </div>
+  </section>
+
+  <!-- Публикации СМИ -->
+  <section id="press" class="bg-[#f7f7f7]">
+    <div class="mx-auto max-w-container px-5 py-20">
+      <div v-reveal class="reveal text-center">
+        <h2 class="mb-4 text-3xl font-bold md:text-5xl">
+          {{ store.t.news.title }}<span class="text-primary">qMed AI</span>
+        </h2>
+        <p class="text-black/50">{{ store.t.news.subtitle }}</p>
+      </div>
+      <div class="mt-12">
+        <PressCards />
+      </div>
     </div>
   </section>
 
