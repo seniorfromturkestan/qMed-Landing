@@ -113,7 +113,7 @@ onUnmounted(() => {
       <div v-reveal class="reveal mx-auto flex max-w-container items-end justify-between gap-6 px-5">
         <div>
           <h2 class="mb-3 text-3xl font-bold md:text-5xl">
-            {{ t.title }}<span class="bg-gradient-to-r from-[#5c8bff] to-[#4fd1ff] bg-clip-text text-transparent">{{ t.titleSpan }}</span>
+            {{ t.title }}<span class="bg-gradient-to-r from-[#5c8bff] to-[#4fd1ff] bg-clip-text text-transparent">{{ t.titleSpan }}</span>{{ t.titleEnd }}
           </h2>
           <p class="max-w-2xl text-white/60">{{ t.subtitle }}</p>
         </div>

@@ -2,27 +2,26 @@
 import { computed, ref } from 'vue'
 import { useHead } from '@unhead/vue'
 import { useAppStore } from '../stores/appStore'
-import { news, type NewsCategory } from '../data/news'
+import { getNews, type NewsCategory } from '../data/news'
 import NewsCard from '../components/NewsCard.vue'
 import ContactBanner from '../components/ContactBanner.vue'
 import PressCards from '../components/PressCards.vue'
 
 const store = useAppStore()
 
-useHead({
-  title: 'Новости qMed AI - гранты, акселерация, публикации',
+useHead(() => ({
+  title: store.t.meta.newsTitle,
   link: [{ rel: 'canonical', href: 'https://qmedai.kz/news' }],
   meta: [
     {
       name: 'description',
-      content:
-        'Новости и публикации о развитии платформы qMed AI: грант акимата Алматы, SGP Life Sciences 2026, резидентство в Astana Hub и КазНМУ.',
+      content: store.t.meta.newsDescription,
     },
-    { property: 'og:title', content: 'Новости qMed AI' },
+    { property: 'og:title', content: store.t.meta.newsTitle },
     { property: 'og:type', content: 'website' },
     { property: 'og:url', content: 'https://qmedai.kz/news' },
   ],
-})
+}))
 
 type Filter = 'all' | NewsCategory
 const filter = ref<Filter>('all')
@@ -34,8 +33,9 @@ const filters = computed<{ key: Filter; label: string }[]>(() => [
   { key: 'expert', label: store.t.blog.filters.expert },
 ])
 
+const news = computed(() => getNews(store.lang))
 const visible = computed(() =>
-  filter.value === 'all' ? news : news.filter((n) => n.category === filter.value),
+  filter.value === 'all' ? news.value : news.value.filter((n) => n.category === filter.value),
 )
 const featured = computed(() => visible.value[0])
 const rest = computed(() => visible.value.slice(1))
@@ -52,7 +52,7 @@ const rest = computed(() => visible.value.slice(1))
           <span>{{ store.t.blog.crumb }}</span>
         </nav>
         <h1 class="text-4xl font-bold leading-tight tracking-tight md:text-5xl">
-          {{ store.t.blog.title }}<span class="text-primary">qMed AI</span>
+          {{ store.t.blog.title }}<span class="text-primary">qMed AI</span>{{ store.t.blog.titleEnd }}
         </h1>
         <p class="mx-auto mt-4 max-w-2xl text-[17px] text-black/50">{{ store.t.blog.subtitle }}</p>
 

@@ -68,8 +68,18 @@ export interface TranslationSchema {
     subtitle: string
     items: Array<{ id: number; title: string }>
   }
+  meta: {
+    landingTitle: string
+    landingDescription: string
+    landingOg: string
+    logoAlt: string
+    newsTitle: string
+    newsDescription: string
+  }
+  a11y: { menu: string; close: string; download: string }
   blog: {
     title: string
+    titleEnd: string
     subtitle: string
     crumb: string
     home: string
@@ -88,6 +98,7 @@ export interface TranslationSchema {
   team: {
     title: string
     titleSpan: string
+    titleEnd: string
     subtitle: string
     crumb: string
     prev: string
@@ -240,8 +251,18 @@ export const translations: Record<Language, TranslationSchema> = {
         { id: 5, title: 'Казахстанские стартапы стали победителями гранд-финала Digital Startup Awards' },
       ],
     },
+    meta: {
+      landingTitle: 'qMed AI — цифровая платформа хронического наблюдения',
+      landingDescription: 'qMed AI — цифровая платформа для пациента и медицинской команды: ежедневный самоконтроль, сигналы риска, очередь внимания и аналитика для ПМСП и программ ПУЗ.',
+      landingOg: 'Ежедневное цифровое сопровождение пациента и управляемое наблюдение для поликлиники.',
+      logoAlt: 'Логотип qMed AI',
+      newsTitle: 'Новости qMed AI - гранты, акселерация, публикации',
+      newsDescription: 'Новости и публикации о развитии платформы qMed AI: грант акимата Алматы, SGP Life Sciences 2026, резидентство в Astana Hub и КазНМУ.',
+    },
+    a11y: { menu: 'Меню', close: 'Закрыть', download: 'Скачать qMed AI: ' },
     blog: {
       title: 'Новости ',
+      titleEnd: '',
       subtitle: 'Гранты, акселерация, резидентство и экспертные материалы о развитии платформы',
       crumb: 'Новости',
       home: 'Главная',
@@ -260,6 +281,7 @@ export const translations: Record<Language, TranslationSchema> = {
     team: {
       title: 'Команда ',
       titleSpan: 'qMed AI',
+      titleEnd: '',
       subtitle: 'Врачи, инженеры и специалисты по здравоохранению, которые создают платформу',
       crumb: 'Команда',
       prev: 'Назад',
@@ -406,7 +428,7 @@ export const translations: Record<Language, TranslationSchema> = {
       ],
     },
     news: {
-      title: 'БҰҚ qMed AI ',
+      title: 'БАҚ беттеріндегі ',
       subtitle: 'Платформаның дамуы туралы жарияланымдар, сұхбаттар мен жаңалықтар',
       items: [
         { id: 1, title: 'Astana Smart City қорытындысы: елорда өмірін жақсартатын топ-10 стартап' },
@@ -415,8 +437,18 @@ export const translations: Record<Language, TranslationSchema> = {
         { id: 5, title: 'Қазақстандық стартаптар Digital Startup Awards гранд-финалының жеңімпаздары атанды' },
       ],
     },
+    meta: {
+      landingTitle: 'qMed AI - созылмалы ауруларды бақылаудың цифрлық платформасы',
+      landingDescription: 'qMed AI - пациент пен медициналық командаға арналған цифрлық платформа: күнделікті өзін-өзі бақылау, қауіп сигналдары, назар аудару кезегі және МСАК пен Ауруларды басқару бағдарламаларына арналған аналитика.',
+      landingOg: 'Пациентті күнделікті цифрлық сүйемелдеу және емханаға арналған басқарылатын бақылау.',
+      logoAlt: 'qMed AI логотипі',
+      newsTitle: 'qMed AI жаңалықтары - гранттар, акселерация, жарияланымдар',
+      newsDescription: 'qMed AI платформасының дамуы туралы жаңалықтар мен жарияланымдар: Алматы әкімдігінің гранты, SGP Life Sciences 2026, Astana Hub пен ҚазҰМУ-дағы резиденттік.',
+    },
+    a11y: { menu: 'Мәзір', close: 'Жабу', download: 'qMed AI жүктеу: ' },
     blog: {
-      title: 'Жаңалықтар ',
+      title: '',
+      titleEnd: ' жаңалықтары',
       subtitle: 'Гранттар, акселерация, резиденттік және платформаның дамуы туралы сараптамалық материалдар',
       crumb: 'Жаңалықтар',
       home: 'Басты бет',
@@ -433,8 +465,9 @@ export const translations: Record<Language, TranslationSchema> = {
       filters: { all: 'Барлығы', grant: 'Гранттар', accel: 'Акселерация және резиденттік', expert: 'Сараптама' },
     },
     team: {
-      title: 'Команда ',
+      title: '',
       titleSpan: 'qMed AI',
+      titleEnd: ' командасы',
       subtitle: 'Платформаны жасайтын дәрігерлер, инженерлер және денсаулық сақтау мамандары',
       crumb: 'Команда',
       prev: 'Артқа',
@@ -590,8 +623,18 @@ export const translations: Record<Language, TranslationSchema> = {
         { id: 5, title: 'Kazakhstani Startups Win the Grand Final of Digital Startup Awards' },
       ],
     },
+    meta: {
+      landingTitle: 'qMed AI - digital chronic care platform',
+      landingDescription: 'qMed AI is a digital platform for patients and care teams: daily self-monitoring, risk signals, an attention queue and analytics for primary care and disease management programs.',
+      landingOg: 'Daily digital support for patients and managed monitoring for clinics.',
+      logoAlt: 'qMed AI logo',
+      newsTitle: 'qMed AI news - grants, acceleration, publications',
+      newsDescription: 'News and publications about the qMed AI platform: Almaty city grant, SGP Life Sciences 2026, residency in Astana Hub and KazNMU.',
+    },
+    a11y: { menu: 'Menu', close: 'Close', download: 'Download qMed AI: ' },
     blog: {
-      title: 'News ',
+      title: '',
+      titleEnd: ' news',
       subtitle: 'Grants, acceleration, residency and expert articles about the platform’s development',
       crumb: 'News',
       home: 'Home',
@@ -610,6 +653,7 @@ export const translations: Record<Language, TranslationSchema> = {
     team: {
       title: 'The team behind ',
       titleSpan: 'qMed AI',
+      titleEnd: '',
       subtitle: 'Physicians, engineers and healthcare experts building the platform',
       crumb: 'Team',
       prev: 'Previous',

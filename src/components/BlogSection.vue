@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useAppStore } from '../stores/appStore'
-import { news } from '../data/news'
+import { getNews } from '../data/news'
 import NewsCard from './NewsCard.vue'
 
 const store = useAppStore()
 // На главной показываем три последние новости
-const latest = news.slice(0, 3)
+const latest = computed(() => getNews(store.lang).slice(0, 3))
 </script>
 
 <template>
@@ -14,7 +15,7 @@ const latest = news.slice(0, 3)
       <div v-reveal class="reveal flex flex-col items-center gap-4 text-center md:flex-row md:items-end md:justify-between md:text-left">
         <div>
           <h2 class="mb-3 text-3xl font-bold md:text-5xl">
-            {{ store.t.blog.title }}<span class="text-primary">qMed AI</span>
+            {{ store.t.blog.title }}<span class="text-primary">qMed AI</span>{{ store.t.blog.titleEnd }}
           </h2>
           <p class="text-black/50">{{ store.t.blog.subtitle }}</p>
         </div>

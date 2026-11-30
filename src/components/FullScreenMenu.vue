@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useAppStore } from '../stores/appStore'
+import SiteLink from './SiteLink.vue'
 
 const store = useAppStore()
 
@@ -58,15 +59,15 @@ function requestDemo() {
 
       <!-- Навигация (закрытие — через бургер в шапке, который стал крестиком) -->
       <nav class="flex flex-col items-center gap-6">
-        <a
+        <SiteLink
           v-for="link in links"
           :key="link.href"
-          :href="link.href"
+          :to="link.href"
           class="text-2xl md:text-3xl font-medium text-black hover:text-primary transition"
           @click="store.closeMobileMenu"
         >
           {{ link.label }}
-        </a>
+        </SiteLink>
       </nav>
 
       <!-- Ссылки на магазины приложений -->
@@ -79,7 +80,7 @@ function requestDemo() {
             href="https://apps.apple.com/kz/app/qmed-ai/id6760441163"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Скачать qMed AI в App Store"
+            :aria-label="store.t.a11y.download + 'App Store'"
             class="inline-block transition duration-300 hover:opacity-80"
           >
             <img
@@ -92,7 +93,7 @@ function requestDemo() {
             href="https://play.google.com/store/apps/details?id=com.qmed.patient"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Скачать qMed AI в Google Play"
+            :aria-label="store.t.a11y.download + 'Google Play'"
             class="inline-block transition duration-300 hover:opacity-80"
           >
             <img
@@ -105,7 +106,7 @@ function requestDemo() {
             href="https://appgallery.huawei.com/app/C117401695"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Скачать qMed AI в AppGallery"
+            :aria-label="store.t.a11y.download + 'AppGallery'"
             class="inline-block transition duration-300 hover:opacity-80"
           >
             <img

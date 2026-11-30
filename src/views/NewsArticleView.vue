@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useHead } from '@unhead/vue'
 import { useAppStore } from '../stores/appStore'
-import { findNews, news } from '../data/news'
+import { findNews, getNews } from '../data/news'
 import NewsCard from '../components/NewsCard.vue'
 import ContactBanner from '../components/ContactBanner.vue'
 
@@ -11,7 +11,7 @@ const store = useAppStore()
 const route = useRoute()
 const router = useRouter()
 
-const article = computed(() => findNews(String(route.params.slug)))
+const article = computed(() => findNews(String(route.params.slug), store.lang))
 
 // Нет такой статьи - уводим в список
 watch(
@@ -25,7 +25,7 @@ watch(
 const pageUrl = computed(() => `https://qmedai.kz/news/${article.value?.slug ?? ''}`)
 
 useHead(() => ({
-  title: article.value ? `${article.value.title} - qMed AI` : 'Новости - qMed AI',
+  title: article.value ? `${article.value.title} - qMed AI` : store.t.meta.newsTitle,
   link: [{ rel: 'canonical', href: pageUrl.value }],
   meta: [
     { name: 'description', content: article.value?.excerpt ?? '' },
@@ -37,7 +37,7 @@ useHead(() => ({
   ],
 }))
 
-const others = computed(() => news.filter((n) => n.slug !== article.value?.slug).slice(0, 3))
+const others = computed(() => getNews(store.lang).filter((n) => n.slug !== article.value?.slug).slice(0, 3))
 
 const shareLinks = computed(() => {
   const u = encodeURIComponent(pageUrl.value)
@@ -49,11 +49,13 @@ const shareLinks = computed(() => {
   ]
 })
 
-async function copyLink(e: Event) {
-  const btn = e.currentTarget as HTMLButtonElement
+const copied = ref(false)
+watch(pageUrl, () => (copied.value = false))
+
+async function copyLink() {
   try {
     await navigator.clipboard.writeText(pageUrl.value)
-    btn.textContent = store.t.blog.copied
+    copied.value = true
   } catch {
     /* clipboard недоступен - оставляем подпись */
   }
@@ -135,7 +137,7 @@ async function copyLink(e: Event) {
               type="button"
               class="rounded-btn border border-black/10 px-3.5 py-2 font-medium text-black/75 transition hover:border-primary hover:text-primary"
               @click="copyLink"
-            >{{ store.t.blog.copy }}</button>
+            >{{ copied ? store.t.blog.copied : store.t.blog.copy }}</button>
           </div>
         </div>
       </div>

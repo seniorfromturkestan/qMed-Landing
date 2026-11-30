@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useAppStore } from '../stores/appStore'
+import SiteLink from './SiteLink.vue'
 import logoWithoutBg from '../assets/Logo_without_bg.png'
 
 const store = useAppStore()
@@ -42,9 +43,9 @@ const legalLinks = computed(() => {
       <div class="flex flex-col md:flex-row justify-between gap-10">
         <!-- Бренд -->
         <div class="max-w-sm">
-          <a href="#" class="inline-block">
+          <RouterLink to="/" class="inline-block">
             <img :src="logoWithoutBg" alt="qMed AI" class="h-10 w-auto object-contain" />
-          </a>
+          </RouterLink>
           <p class="mt-2 text-sm text-white/40">{{ store.t.footer.subtitle }}</p>
           <p class="mt-4 text-sm text-white/60 leading-relaxed">
             {{ store.t.footer.description }}
@@ -54,14 +55,14 @@ const legalLinks = computed(() => {
         <!-- Разделы -->
         <nav class="flex flex-col gap-3">
           <span class="text-xs uppercase tracking-wider text-white/40 mb-1">{{ store.t.footer.sections }}</span>
-          <a
+          <SiteLink
             v-for="link in footerLinks"
             :key="link.href"
-            :href="link.href"
+            :to="link.href"
             class="text-sm text-white/70 hover:text-white transition"
           >
             {{ link.label }}
-          </a>
+          </SiteLink>
         </nav>
 
         <!-- Документы -->

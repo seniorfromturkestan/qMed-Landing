@@ -1,25 +1,26 @@
 /**
  * Собственные новости qMed AI (раздел /news).
- * Чтобы добавить новость - допишите объект в начало массива `news`.
+ * Чтобы добавить новость: допишите slug в NewsSlug, русский текст в начало массива `items`,
+ * а переводы в news.kz.ts и news.en.ts. Без перевода проект не соберётся.
  * Тексты статей хранятся как HTML (разметка: <p>, <h2>, <ul><li>, <div class="highlight">, <div class="facts">).
  */
 import grantPhoto from '../assets/news/grant-akimata-2026.jpg'
+import type { Language } from '../locales/translations'
+import { newsKz } from './news.kz'
+import { newsEn } from './news.en'
+
+export type NewsSlug =
+  | 'grant-akimata-almaty-2026'
+  | 'sgp-life-sciences-2026'
+  | 'rezident-kaznmu'
+  | 'ii-v-zdravookhranenii'
 
 export type NewsCategory = 'grant' | 'accel' | 'expert'
 
-export interface NewsItem {
-  slug: string
-  category: NewsCategory
+/** Всё, что переводится */
+export interface NewsText {
   /** Подпись категории на карточке */
   categoryLabel: string
-  /** Источник / площадка публикации */
-  source: string
-  /** Дата для отображения */
-  date: string
-  /** Дата в ISO для <time> и SEO */
-  dateISO: string
-  /** Время чтения, минут */
-  readMinutes: number
   title: string
   /** Короткое описание для карточек и meta description */
   excerpt: string
@@ -28,19 +29,36 @@ export interface NewsItem {
   /** Тело статьи (HTML) */
   body: string
   hashtags: string[]
-  /** Ссылка на оригинал публикации (например, блог на Astana Hub) */
-  sourceUrl?: string
-  /** Фото-обложка. Если не задана - используется градиент `cover` */
-  image?: string
   /** Подпись под фото на странице статьи */
   imageCaption?: string
-  /** Вариант градиентной обложки: 1–4 */
-  cover: 1 | 2 | 3 | 4
   /** Крупная надпись на градиентной обложке */
   coverWord: string
 }
 
-export const news: NewsItem[] = [
+/** Запись новости: общие поля и русский текст */
+interface NewsSource extends NewsText {
+  slug: NewsSlug
+  category: NewsCategory
+  /** Источник / площадка публикации */
+  source: string
+  /** Дата в ISO: для <time>, SEO и вывода на нужном языке */
+  dateISO: string
+  /** Время чтения, минут */
+  readMinutes: number
+  /** Ссылка на оригинал публикации (например, блог на Astana Hub) */
+  sourceUrl?: string
+  /** Фото-обложка. Если не задана - используется градиент `cover` */
+  image?: string
+  /** Вариант градиентной обложки: 1-4 */
+  cover: 1 | 2 | 3 | 4
+}
+
+export interface NewsItem extends NewsSource {
+  /** Дата на языке интерфейса */
+  date: string
+}
+
+const items: NewsSource[] = [
   {
     slug: 'grant-akimata-almaty-2026',
     imageCaption: 'Научный руководитель проекта Кайрат Давлетов получает сертификат победителя конкурса. Алматы, 11 ноября 2026 года',
@@ -48,7 +66,6 @@ export const news: NewsItem[] = [
     category: 'grant',
     categoryLabel: 'Грант',
     source: 'qMed AI',
-    date: '28 ноября 2026',
     dateISO: '2026-11-28',
     readMinutes: 3,
     cover: 1,
@@ -87,7 +104,6 @@ export const news: NewsItem[] = [
     category: 'accel',
     categoryLabel: 'Акселерация',
     source: 'Astana Hub',
-    date: '27 ноября 2026',
     dateISO: '2026-11-27',
     readMinutes: 3,
     cover: 2,
@@ -124,7 +140,6 @@ export const news: NewsItem[] = [
     category: 'accel',
     categoryLabel: 'Резидентство',
     source: 'Astana Hub',
-    date: '25 ноября 2026',
     dateISO: '2026-11-25',
     readMinutes: 2,
     cover: 3,
@@ -156,7 +171,6 @@ export const news: NewsItem[] = [
     category: 'expert',
     categoryLabel: 'Экспертиза',
     source: 'Astana Hub',
-    date: '25 ноября 2026',
     dateISO: '2026-11-25',
     readMinutes: 2,
     cover: 4,
@@ -184,6 +198,29 @@ export const news: NewsItem[] = [
   },
 ]
 
-export function findNews(slug: string): NewsItem | undefined {
-  return news.find((n) => n.slug === slug)
+const months: Record<Language, string[]> = {
+  RU: ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'],
+  KZ: ['қаңтар', 'ақпан', 'наурыз', 'сәуір', 'мамыр', 'маусым', 'шілде', 'тамыз', 'қыркүйек', 'қазан', 'қараша', 'желтоқсан'],
+  EN: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+}
+
+function formatDate(iso: string, lang: Language): string {
+  const [y, m, d] = iso.split('-').map(Number)
+  const month = months[lang][m - 1]
+  return lang === 'KZ' ? `${y} жылғы ${d} ${month}` : `${d} ${month} ${y}`
+}
+
+function localize(item: NewsSource, lang: Language): NewsItem {
+  const text = lang === 'KZ' ? newsKz[item.slug] : lang === 'EN' ? newsEn[item.slug] : {}
+  return { ...item, ...text, date: formatDate(item.dateISO, lang) }
+}
+
+/** Все новости на выбранном языке, новые сверху */
+export function getNews(lang: Language): NewsItem[] {
+  return items.map((i) => localize(i, lang))
+}
+
+export function findNews(slug: string, lang: Language): NewsItem | undefined {
+  const item = items.find((n) => n.slug === slug)
+  return item && localize(item, lang)
 }

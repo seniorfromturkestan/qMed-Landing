@@ -78,7 +78,7 @@ const socials = [
       <!-- По центру: бургер (виден всегда, включая десктоп) -->
       <button
         class="flex flex-col justify-center gap-[5px] w-[28px] h-[28px]"
-        aria-label="Меню"
+        :aria-label="store.t.a11y.menu"
         @click="store.toggleMobileMenu"
       >
         <span
