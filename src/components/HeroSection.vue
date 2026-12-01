@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useAppStore } from '../stores/appStore'
+import SiteLink from './SiteLink.vue'
 
 const store = useAppStore()
 
@@ -150,6 +151,20 @@ onUnmounted(() => {
           <line x1="9" x2="9.01" y1="9" y2="9" />
           <line x1="15" x2="15.01" y1="9" y2="9" />
         </svg>
+      </div>
+
+      <!-- Ссылка на рекомендательные письма -->
+      <div v-reveal="360" class="reveal mt-7">
+        <SiteLink
+          to="/#recommendations"
+          class="group inline-flex items-center gap-3 rounded-full border border-primary/25 bg-primary/[0.06] py-2.5 pl-3 pr-5 text-sm font-semibold text-primary transition hover:border-primary hover:bg-primary hover:text-white md:text-base"
+        >
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-white transition group-hover:bg-white group-hover:text-primary">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7" /></svg>
+          </span>
+          {{ store.t.recommendations.heroLink }}
+          <svg class="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>
+        </SiteLink>
       </div>
 
     </div>

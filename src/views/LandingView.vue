@@ -6,6 +6,7 @@ import MarqueeBanner from '../components/MarqueeBanner.vue'
 import FounderBlock from '../components/FounderBlock.vue'
 import TeamSection from '../components/TeamSection.vue'
 import StatsGrid from '../components/StatsGrid.vue'
+import RecommendationsSection from '../components/RecommendationsSection.vue'
 import ProductsSection from '../components/ProductsSection.vue'
 // import ProductPlatform from '../components/ProductPlatform.vue'
 // import ProductApp from '../components/ProductApp.vue'
@@ -62,6 +63,7 @@ useHead(() => ({
   <MissionBlock />
   <PromoVideoBlock />
   <StatsGrid />
+  <RecommendationsSection />
   <FounderBlock />
   <TeamSection />
   <ProductsSection />
