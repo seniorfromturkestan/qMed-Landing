@@ -1,7 +1,8 @@
 /**
  * Рекомендательные письма медицинских организаций.
  * Сканы: src/assets/recommendations/<scan>.jpg и <scan>-thumb.jpg (480x660).
- * Цитаты на языке письма дословные, остальные языки - перевод (original указывает языки оригинала).
+ * Все письма показываются на каждом языке сайта. Поликлиника №21 прислала письмо на двух языках.
+ * Цитаты дословные на языках из official, на остальных - перевод.
  */
 import type { Language } from '../locales/translations'
 
@@ -14,29 +15,34 @@ export interface Recommendation {
   signer: Localized
   position: Localized
   date: string
-  /** Языки, на которых подписано само письмо */
-  original: Language[]
-  /** Какой скан показывать на каждом языке */
-  scan: Localized
+  /** Язык скана */
+  letterLang: 'RU' | 'KZ'
+  /** Языки, на которых есть официальный текст цитаты */
+  official: Language[]
+  scan: string
 }
 
-const same = (s: string): Localized => ({ RU: s, KZ: s, EN: s })
 const director: Localized = { RU: 'Директор', KZ: 'Директор', EN: 'Director' }
+
+const gp21 = {
+  org: { RU: 'Городская поликлиника №21, Алматы', KZ: '№21 қалалық емхана, Алматы', EN: 'City Polyclinic No. 21, Almaty' },
+  signer: { RU: 'Кудабаев Е.Ш.', KZ: 'Кудабаев Е.Ш.', EN: 'Kudabayev Ye.Sh.' },
+  position: director,
+  date: '16.11.2026',
+  official: ['RU', 'KZ'] as Language[],
+}
 
 const letters: Recommendation[] = [
   {
-    id: 'gp21',
-    org: { RU: 'Городская поликлиника №21, Алматы', KZ: '№21 қалалық емхана, Алматы', EN: 'City Polyclinic No. 21, Almaty' },
+    id: 'gp21-kz',
+    ...gp21,
     quote: {
-      RU: 'Опираясь на опыт использования системы qMed AI… считаем целесообразным её применение в работе организаций первичной медико-санитарной помощи Республики Казахстан и рекомендуем дальнейшее распространение платформы.',
-      KZ: 'qMed AI жүйесін пайдалану тәжірибесіне сүйене отырып, оның Қазақстан Республикасындағы медициналық-санитариялық алғашқы көмек ұйымдарының жұмысында қолданылуын орынды деп санаймыз және одан әрі таралуын ұсынамыз.',
-      EN: 'Based on our experience of using the qMed AI system… we consider it appropriate for use by primary health care organizations of the Republic of Kazakhstan and recommend the further rollout of the platform.',
+      RU: 'Медицинские работники могут своевременно выявлять случаи, требующие особого внимания, и использовать необходимые сведения при планировании контрольной работы.',
+      KZ: 'Медицина қызметкерлері ерекше назар аударуды қажет ететін жағдайларды уақытылы анықтап, бақылау жұмысын жоспарлауда қажетті мәліметтерді пайдалана алады.',
+      EN: 'Medical staff can identify cases requiring special attention in good time and use the necessary information when planning follow-up.',
     },
-    signer: { RU: 'Кудабаев Е.Ш.', KZ: 'Кудабаев Е.Ш.', EN: 'Kudabayev Ye.Sh.' },
-    position: director,
-    date: '16.11.2026',
-    original: ['RU', 'KZ'],
-    scan: { RU: 'gp21-ru', KZ: 'gp21-kz', EN: 'gp21-ru' },
+    letterLang: 'KZ',
+    scan: 'gp21-kz',
   },
   {
     id: 'kaznmu',
@@ -49,8 +55,9 @@ const letters: Recommendation[] = [
     signer: { RU: 'Рахальская Н.Н.', KZ: 'Рахальская Н.Н.', EN: 'Rakhalskaya N.N.' },
     position: { RU: 'Главный врач', KZ: 'Бас дәрігер', EN: 'Chief Physician' },
     date: '17.11.2026',
-    original: ['RU'],
-    scan: same('kaznmu'),
+    letterLang: 'RU',
+    official: ['RU'],
+    scan: 'kaznmu',
   },
   {
     id: 'gp29',
@@ -63,8 +70,20 @@ const letters: Recommendation[] = [
     signer: { RU: 'Куанышов А.О.', KZ: 'Куанышов А.О.', EN: 'Kuanyshov A.O.' },
     position: director,
     date: '16.11.2026',
-    original: ['RU'],
-    scan: same('gp29'),
+    letterLang: 'RU',
+    official: ['RU'],
+    scan: 'gp29',
+  },
+  {
+    id: 'gp21-ru',
+    ...gp21,
+    quote: {
+      RU: 'Опираясь на опыт использования системы qMed AI… считаем целесообразным её применение в работе организаций первичной медико-санитарной помощи Республики Казахстан и рекомендуем дальнейшее распространение платформы.',
+      KZ: 'qMed AI жүйесін пайдалану тәжірибесіне сүйене отырып, оның Қазақстан Республикасындағы медициналық-санитариялық алғашқы көмек ұйымдарының жұмысында қолданылуын орынды деп санаймыз және одан әрі таралуын ұсынамыз.',
+      EN: 'Based on our experience of using the qMed AI system… we consider it appropriate for use by primary health care organizations of the Republic of Kazakhstan and recommend the further rollout of the platform.',
+    },
+    letterLang: 'RU',
+    scan: 'gp21-ru',
   },
 ]
 
@@ -79,8 +98,9 @@ export function getRecommendations(lang: Language) {
     signer: l.signer[lang],
     position: l.position[lang],
     date: l.date,
-    translated: !l.original.includes(lang),
-    thumb: src(`${l.scan[lang]}-thumb`),
-    full: src(l.scan[lang]),
+    letterLang: l.letterLang,
+    translated: !l.official.includes(lang),
+    thumb: src(`${l.scan}-thumb`),
+    full: src(l.scan),
   }))
 }

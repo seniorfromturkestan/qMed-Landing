@@ -75,7 +75,7 @@ onUnmounted(unlock)
         <p class="mx-auto max-w-2xl text-black/50">{{ t.subtitle }}</p>
       </div>
 
-      <div class="scrollbar-none -mx-5 mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-6 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:px-0 lg:pb-0">
+      <div class="scrollbar-none -mx-5 mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-6 lg:mx-0 lg:grid lg:grid-cols-2 lg:gap-5 lg:overflow-visible lg:px-0 lg:pb-0 xl:grid-cols-4">
         <div v-for="(l, i) in letters" :key="l.id" v-reveal="i * 70" class="reveal w-[84vw] max-w-[380px] shrink-0 snap-center lg:w-auto lg:max-w-none">
           <article class="group relative flex h-full flex-col overflow-hidden rounded-[20px] bg-white shadow-[0_15px_40px_rgba(27,89,248,0.10)] transition-all duration-500 ease-out hover:-translate-y-2 hover:shadow-[0_24px_50px_rgba(27,89,248,0.22)]">
             <!-- Письмо -->
@@ -89,17 +89,18 @@ onUnmounted(unlock)
                 loading="lazy"
                 class="absolute left-1/2 top-7 w-[230px] -translate-x-1/2 rotate-[4deg] rounded-[6px] shadow-[0_20px_45px_rgba(0,0,0,0.4)] transition-transform duration-500 ease-out group-hover:-translate-y-2 group-hover:rotate-0"
               />
+              <span class="absolute right-3 top-3 rounded-full bg-[#05070f]/55 px-3 py-1 text-xs font-semibold text-white backdrop-blur">{{ l.letterLang === 'KZ' ? 'Қазақша' : 'Русский' }}</span>
             </div>
 
-            <div class="flex flex-1 flex-col p-6">
+            <div class="flex flex-1 flex-col p-6 xl:p-5">
               <svg class="h-7 w-7 text-primary" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 6C6 7.500 3.500 10.700 3.500 14.500 3.500 17 5.200 19 7.500 19s4-1.700 4-4-1.600-3.800-3.600-3.800c-.3 0-.6 0-.8.1.5-1.500 1.800-2.900 3.700-3.800L10 6zm9.500 0c-4 1.500-6.500 4.700-6.500 8.500 0 2.500 1.700 4.500 4 4.500s4-1.700 4-4-1.600-3.800-3.600-3.800c-.3 0-.6 0-.8.1.5-1.500 1.800-2.900 3.700-3.800L19.500 6z" /></svg>
               <blockquote class="mt-4 text-[15px] leading-relaxed text-black/80">{{ l.quote }}</blockquote>
-              <p v-if="l.translated" class="mt-2 text-xs text-black/40">{{ t.translated }}</p>
+              <p v-if="l.translated" class="mt-2 text-xs text-black/40">{{ l.letterLang === 'KZ' ? t.translatedKz : t.translated }}</p>
 
               <div class="mt-auto pt-6">
                 <div class="border-t border-black/[0.07] pt-4">
                   <h3 class="text-[15px] font-bold leading-snug">{{ l.org }}</h3>
-                  <p class="mt-1 text-sm text-black/55">{{ l.position }} {{ l.signer }} · {{ l.date }}</p>
+                  <p class="mt-1 text-sm text-black/55">{{ l.position }} {{ l.signer }}<br />{{ l.date }}</p>
                   <button
                     type="button"
                     aria-haspopup="dialog"
@@ -130,7 +131,7 @@ onUnmounted(unlock)
           class="fixed inset-0 z-[60] flex flex-col bg-[#05070f]/90 backdrop-blur-md"
         >
           <div class="flex items-center justify-between gap-4 px-4 py-3 text-white md:px-8">
-            <p class="min-w-0 truncate text-sm font-medium md:text-base">{{ current.org }}</p>
+            <p class="min-w-0 truncate text-sm font-medium md:text-base">{{ current.org }} · {{ current.letterLang === 'KZ' ? 'Қазақша' : 'Русский' }}</p>
             <div class="flex shrink-0 items-center gap-2">
               <span class="mr-2 text-sm text-white/60">{{ (index ?? 0) + 1 }} / {{ letters.length }}</span>
               <button type="button" class="letter-btn" :aria-label="zoomed ? t.zoomOut : t.zoomIn" @click="zoomed = !zoomed">
