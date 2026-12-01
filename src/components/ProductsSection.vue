@@ -129,7 +129,7 @@ function closeVideoModal() {
               href="https://apps.apple.com/kz/app/qmed-ai/id6760441163"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Скачать qMed AI в App Store"
+              :aria-label="store.t.a11y.download + 'App Store'"
               class="inline-block transition duration-300 hover:opacity-85"
             >
               <img src="https://upload.wikimedia.org/wikipedia/commons/3/3c/Download_on_the_App_Store_Badge.svg" alt="App Store" class="h-10 w-auto object-contain" />
@@ -140,7 +140,7 @@ function closeVideoModal() {
               href="https://play.google.com/store/apps/details?id=com.qmed.patient"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Скачать qMed AI в Google Play"
+              :aria-label="store.t.a11y.download + 'Google Play'"
               class="inline-block transition duration-300 hover:opacity-85"
             >
               <img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Google Play" class="h-10 w-auto object-contain" />
@@ -151,7 +151,7 @@ function closeVideoModal() {
               href="https://appgallery.huawei.com/app/C117401695"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Скачать qMed AI в AppGallery"
+              :aria-label="store.t.a11y.download + 'AppGallery'"
               class="inline-block transition duration-300 hover:opacity-85"
             >
               <img src="https://consumer-img.huawei.com/content/dam/huawei-cbg-site/common/campaign/emui91/images/Badge-Black.png" alt="AppGallery" class="h-10 w-auto object-contain" />
@@ -201,7 +201,7 @@ function closeVideoModal() {
           <!-- Кнопка закрытия -->
           <button
             class="absolute -top-12 right-2 md:right-0 text-white/80 hover:text-white transition p-2 cursor-pointer z-50 flex items-center gap-1.5 font-medium"
-            aria-label="Закрыть"
+            :aria-label="store.t.a11y.close"
             @click="closeVideoModal"
           >
             <span>{{ store.lang === 'KZ' ? 'Жабу' : store.lang === 'EN' ? 'Close' : 'Закрыть' }}</span>

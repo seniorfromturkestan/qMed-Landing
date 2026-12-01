@@ -92,7 +92,7 @@ function closeModal() {
           <!-- Кнопка закрытия -->
           <button
             class="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-black/50 text-white hover:bg-black flex items-center justify-center transition"
-            aria-label="Закрыть видео"
+            :aria-label="store.t.a11y.close"
             @click="closeModal"
           >
             <svg

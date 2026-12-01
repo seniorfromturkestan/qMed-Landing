@@ -25,6 +25,25 @@ const observer =
       )
     : null
 
+const tracked = new Set<HTMLElement>()
+
+/**
+ * Принудительно показывает элементы, уже находящиеся во viewport.
+ * Нужно после программной прокрутки к якорю (например, переход на /#news):
+ * IntersectionObserver в этом случае может сработать с задержкой.
+ */
+export function revealInViewport() {
+  const vh = window.innerHeight || document.documentElement.clientHeight
+  tracked.forEach((el) => {
+    const r = el.getBoundingClientRect()
+    if (r.bottom > 0 && r.top < vh) {
+      el.classList.add('reveal-visible')
+      observer?.unobserve(el)
+      tracked.delete(el)
+    }
+  })
+}
+
 export const reveal: Directive<HTMLElement, number | undefined> = {
   mounted(el, binding) {
     el.classList.add('reveal')
@@ -33,6 +52,7 @@ export const reveal: Directive<HTMLElement, number | undefined> = {
     }
     if (observer) {
       observer.observe(el)
+      tracked.add(el)
     } else {
       // Фолбэк для сред без IntersectionObserver
       el.classList.add('reveal-visible')
@@ -40,5 +60,6 @@ export const reveal: Directive<HTMLElement, number | undefined> = {
   },
   unmounted(el) {
     observer?.unobserve(el)
+    tracked.delete(el)
   },
 }

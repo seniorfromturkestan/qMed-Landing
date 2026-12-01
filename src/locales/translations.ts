@@ -68,6 +68,52 @@ export interface TranslationSchema {
     subtitle: string
     items: Array<{ id: number; title: string }>
   }
+  meta: {
+    landingTitle: string
+    landingDescription: string
+    landingOg: string
+    logoAlt: string
+    newsTitle: string
+    newsDescription: string
+  }
+  a11y: { menu: string; close: string; download: string }
+  blog: {
+    title: string
+    titleEnd: string
+    subtitle: string
+    crumb: string
+    home: string
+    all: string
+    readMore: string
+    minRead: string
+    share: string
+    copy: string
+    copied: string
+    alsoOn: string
+    other: string
+    otherSpan: string
+    empty: string
+    filters: { all: string; grant: string; accel: string; expert: string }
+  }
+  team: {
+    title: string
+    titleSpan: string
+    titleEnd: string
+    subtitle: string
+    crumb: string
+    prev: string
+    next: string
+  }
+  trust: {
+    title: string
+    titleSpan: string
+    subtitle: string
+    number: string
+    confirmed: string
+    note: string
+    since: string
+    documents: Record<'ib' | 'registry' | 'copyright' | 'ktp', { title: string; description: string }>
+  }
   contactBanner: {
     title: string
   }
@@ -205,6 +251,57 @@ export const translations: Record<Language, TranslationSchema> = {
         { id: 5, title: 'Казахстанские стартапы стали победителями гранд-финала Digital Startup Awards' },
       ],
     },
+    meta: {
+      landingTitle: 'qMed AI — цифровая платформа хронического наблюдения',
+      landingDescription: 'qMed AI — цифровая платформа для пациента и медицинской команды: ежедневный самоконтроль, сигналы риска, очередь внимания и аналитика для ПМСП и программ ПУЗ.',
+      landingOg: 'Ежедневное цифровое сопровождение пациента и управляемое наблюдение для поликлиники.',
+      logoAlt: 'Логотип qMed AI',
+      newsTitle: 'Новости qMed AI - гранты, акселерация, публикации',
+      newsDescription: 'Новости и публикации о развитии платформы qMed AI: грант акимата Алматы, SGP Life Sciences 2026, резидентство в Astana Hub и КазНМУ.',
+    },
+    a11y: { menu: 'Меню', close: 'Закрыть', download: 'Скачать qMed AI: ' },
+    blog: {
+      title: 'Новости ',
+      titleEnd: '',
+      subtitle: 'Гранты, акселерация, резидентство и экспертные материалы о развитии платформы',
+      crumb: 'Новости',
+      home: 'Главная',
+      all: 'Все новости',
+      readMore: 'Читать новость',
+      minRead: 'мин чтения',
+      share: 'Поделиться:',
+      copy: 'Скопировать ссылку',
+      copied: 'Скопировано',
+      alsoOn: 'Публикация также размещена в блоге qBots на',
+      other: 'Другие ',
+      otherSpan: 'новости',
+      empty: 'В этой категории пока нет новостей',
+      filters: { all: 'Все', grant: 'Гранты', accel: 'Акселерация и резидентство', expert: 'Экспертиза' },
+    },
+    team: {
+      title: 'Команда ',
+      titleSpan: 'qMed AI',
+      titleEnd: '',
+      subtitle: 'Врачи, инженеры и специалисты по здравоохранению, которые создают платформу',
+      crumb: 'Команда',
+      prev: 'Назад',
+      next: 'Вперёд',
+    },
+    trust: {
+      title: 'Безопасность и ',
+      titleSpan: 'соответствие',
+      subtitle: 'Платформа прошла проверку информационной безопасности, включена в реестр доверенных цифровых объектов и защищена авторским правом',
+      number: '№',
+      confirmed: 'Подтверждено',
+      since: 'В реестре с {date}',
+      note: 'Данные пациентов обрабатываются в соответствии с законодательством РК о персональных данных и информационной безопасности.',
+      documents: {
+        ib: { title: 'Сертификат информационной безопасности', description: 'Испытания на соответствие требованиям информационной безопасности пройдены' },
+        registry: { title: 'Реестр доверенных цифровых объектов', description: 'qMed AI включён в реестр доверенных цифровых объектов' },
+        copyright: { title: 'Авторское право на платформу', description: 'Свидетельство о государственной регистрации прав на объект авторского права' },
+        ktp: { title: 'Реестр казахстанских товаропроизводителей', description: 'Программное обеспечение qMed AI включено в реестр. Доля внутристрановой ценности (ДВЦ) - 100%' },
+      },
+    },
     contactBanner: {
       title: 'Узнайте, как qMed AI поможет вам или вашей организации',
     },
@@ -331,7 +428,7 @@ export const translations: Record<Language, TranslationSchema> = {
       ],
     },
     news: {
-      title: 'БҰҚ qMed AI ',
+      title: 'БАҚ беттеріндегі ',
       subtitle: 'Платформаның дамуы туралы жарияланымдар, сұхбаттар мен жаңалықтар',
       items: [
         { id: 1, title: 'Astana Smart City қорытындысы: елорда өмірін жақсартатын топ-10 стартап' },
@@ -339,6 +436,57 @@ export const translations: Record<Language, TranslationSchema> = {
         { id: 4, title: 'Алматыда коммерцияландыруға арналған медициналық технологиялар таныстырылды' },
         { id: 5, title: 'Қазақстандық стартаптар Digital Startup Awards гранд-финалының жеңімпаздары атанды' },
       ],
+    },
+    meta: {
+      landingTitle: 'qMed AI - созылмалы ауруларды бақылаудың цифрлық платформасы',
+      landingDescription: 'qMed AI - пациент пен медициналық командаға арналған цифрлық платформа: күнделікті өзін-өзі бақылау, қауіп сигналдары, назар аудару кезегі және МСАК пен Ауруларды басқару бағдарламаларына арналған аналитика.',
+      landingOg: 'Пациентті күнделікті цифрлық сүйемелдеу және емханаға арналған басқарылатын бақылау.',
+      logoAlt: 'qMed AI логотипі',
+      newsTitle: 'qMed AI жаңалықтары - гранттар, акселерация, жарияланымдар',
+      newsDescription: 'qMed AI платформасының дамуы туралы жаңалықтар мен жарияланымдар: Алматы әкімдігінің гранты, SGP Life Sciences 2026, Astana Hub пен ҚазҰМУ-дағы резиденттік.',
+    },
+    a11y: { menu: 'Мәзір', close: 'Жабу', download: 'qMed AI жүктеу: ' },
+    blog: {
+      title: '',
+      titleEnd: ' жаңалықтары',
+      subtitle: 'Гранттар, акселерация, резиденттік және платформаның дамуы туралы сараптамалық материалдар',
+      crumb: 'Жаңалықтар',
+      home: 'Басты бет',
+      all: 'Барлық жаңалықтар',
+      readMore: 'Жаңалықты оқу',
+      minRead: 'мин оқу',
+      share: 'Бөлісу:',
+      copy: 'Сілтемені көшіру',
+      copied: 'Көшірілді',
+      alsoOn: 'Жарияланым qBots блогында да орналастырылған:',
+      other: 'Басқа ',
+      otherSpan: 'жаңалықтар',
+      empty: 'Бұл санатта әзірге жаңалық жоқ',
+      filters: { all: 'Барлығы', grant: 'Гранттар', accel: 'Акселерация және резиденттік', expert: 'Сараптама' },
+    },
+    team: {
+      title: '',
+      titleSpan: 'qMed AI',
+      titleEnd: ' командасы',
+      subtitle: 'Платформаны жасайтын дәрігерлер, инженерлер және денсаулық сақтау мамандары',
+      crumb: 'Команда',
+      prev: 'Артқа',
+      next: 'Алға',
+    },
+    trust: {
+      title: 'Қауіпсіздік және ',
+      titleSpan: 'сәйкестік',
+      subtitle: 'Платформа ақпараттық қауіпсіздік тексеруінен өтті, сенімді цифрлық объектілер тізіліміне енгізілген және авторлық құқықпен қорғалған',
+      number: '№',
+      confirmed: 'Расталды',
+      since: 'Тізілімде: {date} бастап',
+      note: 'Пациенттердің деректері ҚР дербес деректер және ақпараттық қауіпсіздік туралы заңнамасына сәйкес өңделеді.',
+      documents: {
+        ib: { title: 'Ақпараттық қауіпсіздік сертификаты', description: 'Ақпараттық қауіпсіздік талаптарына сәйкестік сынақтарынан өтті' },
+        registry: { title: 'Сенімді цифрлық объектілер тізілімі', description: 'qMed AI сенімді цифрлық объектілер тізіліміне енгізілген' },
+        copyright: { title: 'Платформаға авторлық құқық', description: 'Авторлық құқық объектісіне құқықтарды мемлекеттік тіркеу туралы куәлік' },
+        ktp: { title: 'Қазақстандық тауар өндірушілер тізілімі', description: 'qMed AI бағдарламалық жасақтамасы тізілімге енгізілген. Елішілік құндылық үлесі - 100%' },
+      },
     },
     contactBanner: {
       title: 'qMed AI сізге немесе ұйымыңызға қалай көмектесетінін біліңіз',
@@ -474,6 +622,57 @@ export const translations: Record<Language, TranslationSchema> = {
         { id: 4, title: 'Medical Technologies for Commercialization Presented in Almaty' },
         { id: 5, title: 'Kazakhstani Startups Win the Grand Final of Digital Startup Awards' },
       ],
+    },
+    meta: {
+      landingTitle: 'qMed AI - digital chronic care platform',
+      landingDescription: 'qMed AI is a digital platform for patients and care teams: daily self-monitoring, risk signals, an attention queue and analytics for primary care and disease management programs.',
+      landingOg: 'Daily digital support for patients and managed monitoring for clinics.',
+      logoAlt: 'qMed AI logo',
+      newsTitle: 'qMed AI news - grants, acceleration, publications',
+      newsDescription: 'News and publications about the qMed AI platform: Almaty city grant, SGP Life Sciences 2026, residency in Astana Hub and KazNMU.',
+    },
+    a11y: { menu: 'Menu', close: 'Close', download: 'Download qMed AI: ' },
+    blog: {
+      title: '',
+      titleEnd: ' news',
+      subtitle: 'Grants, acceleration, residency and expert articles about the platform’s development',
+      crumb: 'News',
+      home: 'Home',
+      all: 'All news',
+      readMore: 'Read more',
+      minRead: 'min read',
+      share: 'Share:',
+      copy: 'Copy link',
+      copied: 'Copied',
+      alsoOn: 'Also published in the qBots blog on',
+      other: 'More ',
+      otherSpan: 'news',
+      empty: 'No news in this category yet',
+      filters: { all: 'All', grant: 'Grants', accel: 'Acceleration & residency', expert: 'Expertise' },
+    },
+    team: {
+      title: 'The team behind ',
+      titleSpan: 'qMed AI',
+      titleEnd: '',
+      subtitle: 'Physicians, engineers and healthcare experts building the platform',
+      crumb: 'Team',
+      prev: 'Previous',
+      next: 'Next',
+    },
+    trust: {
+      title: 'Security & ',
+      titleSpan: 'compliance',
+      subtitle: 'The platform has passed information security certification, is listed in the registry of trusted digital objects and is protected by copyright',
+      number: 'No.',
+      confirmed: 'Verified',
+      since: 'Listed since {date}',
+      note: 'Patient data is processed in line with Kazakhstan’s personal data and information security legislation.',
+      documents: {
+        ib: { title: 'Information security certificate', description: 'Passed information security compliance testing' },
+        registry: { title: 'Registry of trusted digital objects', description: 'qMed AI is listed in the registry of trusted digital objects' },
+        copyright: { title: 'Platform copyright', description: 'Certificate of state registration of copyright' },
+        ktp: { title: 'Register of Kazakhstani manufacturers', description: 'qMed AI software is listed in the register. In-country value share: 100%' },
+      },
     },
     contactBanner: {
       title: 'Discover how qMed AI can help you or your organization',

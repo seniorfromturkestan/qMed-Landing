@@ -64,7 +64,7 @@ onMounted(() => {
         <div class="h-[450px]">
           <img
             src="../assets/Nurlan-Biimbet.JPG"
-            alt="Основатель qMed AI"
+            :alt="store.t.founder.name"
             class="object-cover object-[center_35%] w-full h-full"
           />
         </div>

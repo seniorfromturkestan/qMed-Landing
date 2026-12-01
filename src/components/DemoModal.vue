@@ -12,13 +12,15 @@ const scriptUrl = rawScriptUrl.startsWith('http')
   : `https://${rawScriptUrl.replace(/^\/+/, '')}`
 
 const tModal = computed(() => store.t.modal)
-const roles = computed(() => [
-  tModal.value.clinicRole || 'Клиника',
-  tModal.value.patientRole || 'Пациент'
+type Role = 'clinic' | 'patient'
+const roles = computed<{ key: Role; label: string }[]>(() => [
+  { key: 'clinic', label: tModal.value.clinicRole },
+  { key: 'patient', label: tModal.value.patientRole },
 ])
+const roleLabel = computed(() => roles.value.find((r) => r.key === form.role)?.label ?? '')
 
 const form = reactive({
-  role: 'Клиника',
+  role: 'clinic' as Role,
   name: '',
   phone: '',
   context: '',
@@ -87,7 +89,7 @@ async function submit() {
 
   const payloadData = {
     organization: form.name.trim(),
-    role: form.role,
+    role: roleLabel.value,
     phone: form.phone,
     context: form.context.trim(),
   }
@@ -168,7 +170,7 @@ function handleClose() {
         <!-- Крестик -->
         <button
           class="absolute top-[15px] right-[15px] w-[30px] h-[30px] flex items-center justify-center text-black/50 hover:text-black transition z-10"
-          aria-label="Закрыть"
+          :aria-label="store.t.a11y.close"
           @click="handleClose"
         >
           <svg
@@ -197,15 +199,15 @@ function handleClose() {
             <div class="flex gap-2">
               <button
                 v-for="role in roles"
-                :key="role"
+                :key="role.key"
                 type="button"
                 class="flex-1 rounded-[10px] py-[10px] text-sm font-medium border transition cursor-pointer"
-                :class="form.role === role || ((form.role === 'Клиника' || form.role === 'Clinic') && role === tModal.clinicRole)
+                :class="form.role === role.key
                   ? 'bg-primary text-white border-primary'
                   : 'bg-white/60 text-black/70 border-gray-300/70 hover:border-primary'"
-                @click="form.role = role"
+                @click="form.role = role.key"
               >
-                {{ role }}
+                {{ role.label }}
               </button>
             </div>
 

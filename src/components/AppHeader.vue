@@ -70,15 +70,15 @@ const socials = [
 
       <!-- Слева: логотип -->
       <div class="flex-1 flex items-center">
-        <a href="#" class="flex items-center gap-3 group">
+        <RouterLink to="/" class="flex items-center gap-3 group">
           <img :src="logoImg" alt="qMed AI" class="h-10 w-auto object-contain transition-transform duration-300 group-hover:scale-105" />
-        </a>
+        </RouterLink>
       </div>
 
       <!-- По центру: бургер (виден всегда, включая десктоп) -->
       <button
         class="flex flex-col justify-center gap-[5px] w-[28px] h-[28px]"
-        aria-label="Меню"
+        :aria-label="store.t.a11y.menu"
         @click="store.toggleMobileMenu"
       >
         <span
