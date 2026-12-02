@@ -95,6 +95,20 @@ export interface TranslationSchema {
     empty: string
     filters: { all: string; grant: string; accel: string; expert: string }
   }
+  recommendations: {
+    title: string
+    titleSpan: string
+    subtitle: string
+    letter: string
+    read: string
+    translated: string
+    translatedKz: string
+    zoomIn: string
+    zoomOut: string
+    prev: string
+    next: string
+    heroLink: string
+  }
   team: {
     title: string
     titleSpan: string
@@ -277,6 +291,20 @@ export const translations: Record<Language, TranslationSchema> = {
       otherSpan: 'новости',
       empty: 'В этой категории пока нет новостей',
       filters: { all: 'Все', grant: 'Гранты', accel: 'Акселерация и резидентство', expert: 'Экспертиза' },
+    },
+    recommendations: {
+      title: 'Нас ',
+      titleSpan: 'рекомендуют',
+      subtitle: 'Рекомендательные письма медицинских организаций',
+      letter: 'Рекомендательное письмо',
+      read: 'Читать письмо',
+      translated: 'Перевод с русского языка',
+      translatedKz: 'Перевод с казахского языка',
+      zoomIn: 'Увеличить',
+      zoomOut: 'Уменьшить',
+      prev: 'Предыдущее письмо',
+      next: 'Следующее письмо',
+      heroLink: 'Нас рекомендуют 3 медорганизации Алматы',
     },
     team: {
       title: 'Команда ',
@@ -464,6 +492,20 @@ export const translations: Record<Language, TranslationSchema> = {
       empty: 'Бұл санатта әзірге жаңалық жоқ',
       filters: { all: 'Барлығы', grant: 'Гранттар', accel: 'Акселерация және резиденттік', expert: 'Сараптама' },
     },
+    recommendations: {
+      title: 'Бізді ',
+      titleSpan: 'ұсынады',
+      subtitle: 'Медициналық ұйымдардың ұсыным хаттары',
+      letter: 'Ұсыным хат',
+      read: 'Хатты оқу',
+      translated: 'Орыс тілінен аударма',
+      translatedKz: 'Қазақ тілінен аударма',
+      zoomIn: 'Үлкейту',
+      zoomOut: 'Кішірейту',
+      prev: 'Алдыңғы хат',
+      next: 'Келесі хат',
+      heroLink: 'Бізді Алматының 3 медициналық ұйымы ұсынады',
+    },
     team: {
       title: '',
       titleSpan: 'qMed AI',
@@ -649,6 +691,20 @@ export const translations: Record<Language, TranslationSchema> = {
       otherSpan: 'news',
       empty: 'No news in this category yet',
       filters: { all: 'All', grant: 'Grants', accel: 'Acceleration & residency', expert: 'Expertise' },
+    },
+    recommendations: {
+      title: 'Recommended by ',
+      titleSpan: 'healthcare organizations',
+      subtitle: 'Letters of recommendation from healthcare organizations',
+      letter: 'Letter of recommendation',
+      read: 'Read the letter',
+      translated: 'Translated from Russian',
+      translatedKz: 'Translated from Kazakh',
+      zoomIn: 'Zoom in',
+      zoomOut: 'Zoom out',
+      prev: 'Previous letter',
+      next: 'Next letter',
+      heroLink: 'Recommended by 3 healthcare organizations in Almaty',
     },
     team: {
       title: 'The team behind ',
