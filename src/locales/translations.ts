@@ -108,6 +108,7 @@ export interface TranslationSchema {
     prev: string
     next: string
     heroLink: string
+    pagesShort: string
   }
   team: {
     title: string
@@ -304,7 +305,8 @@ export const translations: Record<Language, TranslationSchema> = {
       zoomOut: 'Уменьшить',
       prev: 'Предыдущее письмо',
       next: 'Следующее письмо',
-      heroLink: 'Нас рекомендуют 3 медорганизации Алматы',
+      heroLink: 'Нас рекомендуют 4 медорганизации',
+      pagesShort: 'стр.',
     },
     team: {
       title: 'Команда ',
@@ -504,7 +506,8 @@ export const translations: Record<Language, TranslationSchema> = {
       zoomOut: 'Кішірейту',
       prev: 'Алдыңғы хат',
       next: 'Келесі хат',
-      heroLink: 'Бізді Алматының 3 медициналық ұйымы ұсынады',
+      heroLink: 'Бізді 4 медициналық ұйым ұсынады',
+      pagesShort: 'бет',
     },
     team: {
       title: '',
@@ -704,7 +707,8 @@ export const translations: Record<Language, TranslationSchema> = {
       zoomOut: 'Zoom out',
       prev: 'Previous letter',
       next: 'Next letter',
-      heroLink: 'Recommended by 3 healthcare organizations in Almaty',
+      heroLink: 'Recommended by 4 healthcare organizations',
+      pagesShort: 'pages',
     },
     team: {
       title: 'The team behind ',

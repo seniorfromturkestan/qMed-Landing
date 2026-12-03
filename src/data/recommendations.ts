@@ -1,6 +1,7 @@
 /**
  * Рекомендательные письма медицинских организаций.
- * Сканы: src/assets/recommendations/<scan>.jpg и <scan>-thumb.jpg (480x660).
+ * Сканы: src/assets/recommendations/<scan>.jpg (или <scan>-1.jpg, <scan>-2.jpg для нескольких страниц)
+ * и <scan>-thumb.jpg (480x660, первая страница).
  * Все письма показываются на каждом языке сайта. Поликлиника №21 прислала письмо на двух языках.
  * Цитаты дословные на языках из official, на остальных - перевод.
  */
@@ -20,6 +21,10 @@ export interface Recommendation {
   /** Языки, на которых есть официальный текст цитаты */
   official: Language[]
   scan: string
+  /** Число страниц скана */
+  pages?: number
+  /** Короткий факт из письма для плашки на карточке */
+  fact?: Localized
 }
 
 const director: Localized = { RU: 'Директор', KZ: 'Директор', EN: 'Director' }
@@ -33,6 +38,31 @@ const gp21 = {
 }
 
 const letters: Recommendation[] = [
+  {
+    id: 'karatal',
+    org: {
+      RU: 'Каратальская центральная районная больница, область Жетісу',
+      KZ: 'Қаратал аудандық орталық ауруханасы, Жетісу облысы',
+      EN: 'Karatal Central District Hospital, Zhetysu Region',
+    },
+    quote: {
+      RU: 'Опираясь на международную практику и первые локальные успехи, дальнейшее и масштабное внедрение программы является обоснованным и стратегически выгодным шагом для системы здравоохранения Республики Казахстан.',
+      KZ: 'Халықаралық тәжірибе мен алғашқы жергілікті жетістіктерге сүйенсек, бағдарламаны одан әрі кең ауқымда енгізу Қазақстан Республикасының денсаулық сақтау жүйесі үшін негізделген әрі стратегиялық тұрғыдан тиімді қадам болып табылады.',
+      EN: 'Based on international practice and the first local successes, further large-scale implementation of the program is a justified and strategically beneficial step for the healthcare system of the Republic of Kazakhstan.',
+    },
+    fact: {
+      RU: 'В работе с 17.07.2025 · 619 пациентов',
+      KZ: '17.07.2025 бастап жұмыста · 619 пациент',
+      EN: 'In use since 17.07.2025 · 619 patients',
+    },
+    signer: { RU: 'Орымбаев С.Д.', KZ: 'Орымбаев С.Д.', EN: 'Orymbayev S.D.' },
+    position: { RU: 'И.о. директора', KZ: 'Директордың м.а.', EN: 'Acting Director' },
+    date: '28.10.2025',
+    letterLang: 'RU',
+    official: ['RU'],
+    scan: 'karatal',
+    pages: 2,
+  },
   {
     id: 'gp21-kz',
     ...gp21,
@@ -100,7 +130,8 @@ export function getRecommendations(lang: Language) {
     date: l.date,
     letterLang: l.letterLang,
     translated: !l.official.includes(lang),
+    fact: l.fact?.[lang],
     thumb: src(`${l.scan}-thumb`),
-    full: src(l.scan),
+    pages: l.pages ? Array.from({ length: l.pages }, (_, i) => src(`${l.scan}-${i + 1}`)) : [src(l.scan)],
   }))
 }

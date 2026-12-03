@@ -75,8 +75,8 @@ onUnmounted(unlock)
         <p class="mx-auto max-w-2xl text-black/50">{{ t.subtitle }}</p>
       </div>
 
-      <div class="scrollbar-none -mx-5 mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-6 lg:mx-0 lg:grid lg:grid-cols-2 lg:gap-5 lg:overflow-visible lg:px-0 lg:pb-0 xl:grid-cols-4">
-        <div v-for="(l, i) in letters" :key="l.id" v-reveal="i * 70" class="reveal w-[84vw] max-w-[380px] shrink-0 snap-center lg:w-auto lg:max-w-none">
+      <div class="scrollbar-none -mx-5 mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-6 lg:mx-0 lg:flex-wrap lg:justify-center lg:gap-6 lg:overflow-visible lg:px-0 lg:pb-0">
+        <div v-for="(l, i) in letters" :key="l.id" v-reveal="i * 70" class="reveal w-[84vw] max-w-[380px] shrink-0 snap-center lg:w-[calc(33.333%-16px)] lg:max-w-none">
           <article class="group relative flex h-full flex-col overflow-hidden rounded-[20px] bg-white shadow-[0_15px_40px_rgba(27,89,248,0.10)] transition-all duration-500 ease-out hover:-translate-y-2 hover:shadow-[0_24px_50px_rgba(27,89,248,0.22)]">
             <!-- Письмо -->
             <div class="relative h-[230px] overflow-hidden bg-gradient-to-br from-primary to-[#0b2d8a]">
@@ -89,11 +89,12 @@ onUnmounted(unlock)
                 loading="lazy"
                 class="absolute left-1/2 top-7 w-[230px] -translate-x-1/2 rotate-[4deg] rounded-[6px] shadow-[0_20px_45px_rgba(0,0,0,0.4)] transition-transform duration-500 ease-out group-hover:-translate-y-2 group-hover:rotate-0"
               />
-              <span class="absolute right-3 top-3 rounded-full bg-[#05070f]/55 px-3 py-1 text-xs font-semibold text-white backdrop-blur">{{ l.letterLang === 'KZ' ? 'Қазақша' : 'Русский' }}</span>
+              <span class="absolute right-3 top-3 rounded-full bg-[#05070f]/55 px-3 py-1 text-xs font-semibold text-white backdrop-blur">{{ l.letterLang === 'KZ' ? 'Қазақша' : 'Русский' }}<template v-if="l.pages.length > 1"> · {{ l.pages.length }} {{ t.pagesShort }}</template></span>
             </div>
 
-            <div class="flex flex-1 flex-col p-6 xl:p-5">
+            <div class="flex flex-1 flex-col p-6">
               <svg class="h-7 w-7 text-primary" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 6C6 7.500 3.500 10.700 3.500 14.500 3.500 17 5.200 19 7.500 19s4-1.700 4-4-1.600-3.800-3.600-3.800c-.3 0-.6 0-.8.1.5-1.500 1.800-2.900 3.700-3.800L10 6zm9.500 0c-4 1.500-6.500 4.700-6.500 8.500 0 2.500 1.700 4.500 4 4.500s4-1.700 4-4-1.600-3.800-3.600-3.800c-.3 0-.6 0-.8.1.5-1.500 1.800-2.900 3.700-3.800L19.500 6z" /></svg>
+              <p v-if="l.fact" class="mt-4 inline-flex self-start rounded-full bg-primary/10 px-3 py-1.5 text-[13px] font-semibold text-primary">{{ l.fact }}</p>
               <blockquote class="mt-4 text-[15px] leading-relaxed text-black/80">{{ l.quote }}</blockquote>
               <p v-if="l.translated" class="mt-2 text-xs text-black/40">{{ l.letterLang === 'KZ' ? t.translatedKz : t.translated }}</p>
 
@@ -144,15 +145,16 @@ onUnmounted(unlock)
           </div>
 
           <div class="relative min-h-0 flex-1">
-            <div class="flex h-full overflow-auto px-3 pb-4 md:px-20" @click.self="close">
+            <div class="flex h-full flex-col gap-4 overflow-auto [align-items:safe_center] px-3 pb-24 md:px-20 md:pb-4" @click.self="close">
               <img
-                :key="current.full"
-                :src="current.full"
-                :alt="`${t.letter}: ${current.org}`"
+                v-for="(page, p) in current.pages"
+                :key="page"
+                :src="page"
+                :alt="current.pages.length > 1 ? `${t.letter}: ${current.org}, ${p + 1}/${current.pages.length}` : `${t.letter}: ${current.org}`"
                 width="1454"
                 height="2000"
-                class="m-auto rounded-[6px] bg-white shadow-2xl"
-                :class="zoomed ? 'h-auto w-[1100px] max-w-none cursor-zoom-out' : 'h-auto max-h-full w-auto max-w-full cursor-zoom-in'"
+                class="rounded-[6px] bg-white shadow-2xl first:mt-auto last:mb-auto"
+                :class="zoomed ? 'h-auto w-[1100px] max-w-none shrink-0 cursor-zoom-out' : 'h-auto max-h-full w-auto max-w-full shrink-0 cursor-zoom-in'"
                 @click="zoomed = !zoomed"
               />
             </div>
