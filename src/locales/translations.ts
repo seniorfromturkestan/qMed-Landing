@@ -102,12 +102,13 @@ export interface TranslationSchema {
     letter: string
     read: string
     translated: string
-    translatedKz: string
+    version: string
     zoomIn: string
     zoomOut: string
     prev: string
     next: string
     heroLink: string
+    pagesShort: string
   }
   team: {
     title: string
@@ -299,12 +300,13 @@ export const translations: Record<Language, TranslationSchema> = {
       letter: 'Рекомендательное письмо',
       read: 'Читать письмо',
       translated: 'Перевод с русского языка',
-      translatedKz: 'Перевод с казахского языка',
+      version: 'Язык письма',
       zoomIn: 'Увеличить',
       zoomOut: 'Уменьшить',
       prev: 'Предыдущее письмо',
       next: 'Следующее письмо',
-      heroLink: 'Нас рекомендуют 3 медорганизации Алматы',
+      heroLink: 'Нас рекомендуют 4 медорганизации',
+      pagesShort: 'стр.',
     },
     team: {
       title: 'Команда ',
@@ -499,12 +501,13 @@ export const translations: Record<Language, TranslationSchema> = {
       letter: 'Ұсыным хат',
       read: 'Хатты оқу',
       translated: 'Орыс тілінен аударма',
-      translatedKz: 'Қазақ тілінен аударма',
+      version: 'Хаттың тілі',
       zoomIn: 'Үлкейту',
       zoomOut: 'Кішірейту',
       prev: 'Алдыңғы хат',
       next: 'Келесі хат',
-      heroLink: 'Бізді Алматының 3 медициналық ұйымы ұсынады',
+      heroLink: 'Бізді 4 медициналық ұйым ұсынады',
+      pagesShort: 'бет',
     },
     team: {
       title: '',
@@ -699,12 +702,13 @@ export const translations: Record<Language, TranslationSchema> = {
       letter: 'Letter of recommendation',
       read: 'Read the letter',
       translated: 'Translated from Russian',
-      translatedKz: 'Translated from Kazakh',
+      version: 'Letter language',
       zoomIn: 'Zoom in',
       zoomOut: 'Zoom out',
       prev: 'Previous letter',
       next: 'Next letter',
-      heroLink: 'Recommended by 3 healthcare organizations in Almaty',
+      heroLink: 'Recommended by 4 healthcare organizations',
+      pagesShort: 'pages',
     },
     team: {
       title: 'The team behind ',
