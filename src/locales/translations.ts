@@ -102,7 +102,7 @@ export interface TranslationSchema {
     letter: string
     read: string
     translated: string
-    translatedKz: string
+    version: string
     zoomIn: string
     zoomOut: string
     prev: string
@@ -300,7 +300,7 @@ export const translations: Record<Language, TranslationSchema> = {
       letter: 'Рекомендательное письмо',
       read: 'Читать письмо',
       translated: 'Перевод с русского языка',
-      translatedKz: 'Перевод с казахского языка',
+      version: 'Язык письма',
       zoomIn: 'Увеличить',
       zoomOut: 'Уменьшить',
       prev: 'Предыдущее письмо',
@@ -501,7 +501,7 @@ export const translations: Record<Language, TranslationSchema> = {
       letter: 'Ұсыным хат',
       read: 'Хатты оқу',
       translated: 'Орыс тілінен аударма',
-      translatedKz: 'Қазақ тілінен аударма',
+      version: 'Хаттың тілі',
       zoomIn: 'Үлкейту',
       zoomOut: 'Кішірейту',
       prev: 'Алдыңғы хат',
@@ -702,7 +702,7 @@ export const translations: Record<Language, TranslationSchema> = {
       letter: 'Letter of recommendation',
       read: 'Read the letter',
       translated: 'Translated from Russian',
-      translatedKz: 'Translated from Kazakh',
+      version: 'Letter language',
       zoomIn: 'Zoom in',
       zoomOut: 'Zoom out',
       prev: 'Previous letter',

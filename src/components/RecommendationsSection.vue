@@ -11,6 +11,14 @@ const letters = computed(() => getRecommendations(store.lang))
 const index = ref<number | null>(null)
 const zoomed = ref(false)
 const current = computed(() => (index.value === null ? null : letters.value[index.value]))
+// Выбранная языковая версия письма в просмотре
+const ver = ref(0)
+const version = computed(() => current.value?.versions[ver.value] ?? current.value?.versions[0])
+const langName = { RU: 'Русский', KZ: 'Қазақша' } as const
+function pickVersion(v: number) {
+  ver.value = v
+  zoomed.value = false
+}
 const closeBtn = ref<HTMLButtonElement | null>(null)
 const dialog = ref<HTMLElement | null>(null)
 let opener: HTMLElement | null = null
@@ -52,6 +60,7 @@ function unlock() {
 
 watch(index, async (now, before) => {
   zoomed.value = false
+  ver.value = 0
   if (now !== null && before === null) {
     document.body.style.overflow = 'hidden'
     window.addEventListener('keydown', onKey)
@@ -82,21 +91,21 @@ onUnmounted(unlock)
             <div class="relative h-[230px] overflow-hidden bg-gradient-to-br from-primary to-[#0b2d8a]">
               <div aria-hidden="true" class="absolute inset-0 bg-[radial-gradient(circle_at_80%_15%,rgba(255,255,255,0.28),transparent_50%)]" />
               <img
-                :src="l.thumb"
+                :src="l.versions[0].thumb"
                 :alt="`${t.letter}: ${l.org}`"
                 width="480"
                 height="660"
                 loading="lazy"
                 class="absolute left-1/2 top-7 w-[230px] -translate-x-1/2 rotate-[4deg] rounded-[6px] shadow-[0_20px_45px_rgba(0,0,0,0.4)] transition-transform duration-500 ease-out group-hover:-translate-y-2 group-hover:rotate-0"
               />
-              <span class="absolute right-3 top-3 rounded-full bg-[#05070f]/55 px-3 py-1 text-xs font-semibold text-white backdrop-blur">{{ l.letterLang === 'KZ' ? 'Қазақша' : 'Русский' }}<template v-if="l.pages.length > 1"> · {{ l.pages.length }} {{ t.pagesShort }}</template></span>
+              <span class="absolute right-3 top-3 rounded-full bg-[#05070f]/55 px-3 py-1 text-xs font-semibold text-white backdrop-blur">{{ l.versions.map((v) => langName[v.lang]).join(' · ') }}<template v-if="l.versions[0].pages.length > 1"> · {{ l.versions[0].pages.length }} {{ t.pagesShort }}</template></span>
             </div>
 
             <div class="flex flex-1 flex-col p-6">
               <svg class="h-7 w-7 text-primary" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 6C6 7.500 3.500 10.700 3.500 14.500 3.500 17 5.200 19 7.500 19s4-1.700 4-4-1.600-3.800-3.600-3.800c-.3 0-.6 0-.8.1.5-1.500 1.800-2.900 3.700-3.800L10 6zm9.500 0c-4 1.500-6.500 4.700-6.500 8.500 0 2.500 1.700 4.500 4 4.500s4-1.700 4-4-1.600-3.800-3.600-3.800c-.3 0-.6 0-.8.1.5-1.500 1.800-2.900 3.700-3.800L19.500 6z" /></svg>
               <p v-if="l.fact" class="mt-4 inline-flex self-start rounded-full bg-primary/10 px-3 py-1.5 text-[13px] font-semibold text-primary">{{ l.fact }}</p>
               <blockquote class="mt-4 text-[15px] leading-relaxed text-black/80">{{ l.quote }}</blockquote>
-              <p v-if="l.translated" class="mt-2 text-xs text-black/40">{{ l.letterLang === 'KZ' ? t.translatedKz : t.translated }}</p>
+              <p v-if="l.translated" class="mt-2 text-xs text-black/40">{{ t.translated }}</p>
 
               <div class="mt-auto pt-6">
                 <div class="border-t border-black/[0.07] pt-4">
@@ -131,10 +140,24 @@ onUnmounted(unlock)
           :aria-label="`${t.letter}: ${current.org}`"
           class="fixed inset-0 z-[60] flex flex-col bg-[#05070f]/90 backdrop-blur-md"
         >
-          <div class="flex items-center justify-between gap-4 px-4 py-3 text-white md:px-8">
-            <p class="min-w-0 truncate text-sm font-medium md:text-base">{{ current.org }} · {{ current.letterLang === 'KZ' ? 'Қазақша' : 'Русский' }}</p>
-            <div class="flex shrink-0 items-center gap-2">
-              <span class="mr-2 text-sm text-white/60">{{ (index ?? 0) + 1 }} / {{ letters.length }}</span>
+          <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 text-white md:px-8">
+            <p class="min-w-0 basis-full truncate text-sm font-medium sm:basis-0 sm:flex-1 md:text-base">{{ current.org }}</p>
+            <div class="ml-auto flex shrink-0 items-center gap-2">
+              <div v-if="current.versions.length > 1" class="mr-1 flex rounded-full border border-white/20 p-1" role="group" :aria-label="t.version">
+                <button
+                  v-for="(v, vi) in current.versions"
+                  :key="v.lang"
+                  type="button"
+                  :aria-pressed="ver === vi"
+                  class="rounded-full px-3 py-1.5 text-xs font-semibold transition md:text-sm"
+                  :class="ver === vi ? 'bg-white text-[#05070f]' : 'text-white/70 hover:text-white'"
+                  @click="pickVersion(vi)"
+                >
+                  {{ langName[v.lang] }}
+                </button>
+              </div>
+              <span v-else class="mr-2 hidden text-sm text-white/60 sm:inline">{{ version && langName[version.lang] }}</span>
+              <span class="mr-2 hidden text-sm text-white/60 sm:inline">{{ (index ?? 0) + 1 }} / {{ letters.length }}</span>
               <button type="button" class="letter-btn" :aria-label="zoomed ? t.zoomOut : t.zoomIn" @click="zoomed = !zoomed">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4M8 11h6" /><path v-if="!zoomed" d="M11 8v6" /></svg>
               </button>
@@ -147,10 +170,10 @@ onUnmounted(unlock)
           <div class="relative min-h-0 flex-1">
             <div class="flex h-full flex-col gap-4 overflow-auto [align-items:safe_center] px-3 pb-24 md:px-20 md:pb-4" @click.self="close">
               <img
-                v-for="(page, p) in current.pages"
+                v-for="(page, p) in version?.pages ?? []"
                 :key="page"
                 :src="page"
-                :alt="current.pages.length > 1 ? `${t.letter}: ${current.org}, ${p + 1}/${current.pages.length}` : `${t.letter}: ${current.org}`"
+                :alt="(version?.pages.length ?? 1) > 1 ? `${t.letter}: ${current.org}, ${p + 1}/${version?.pages.length}` : `${t.letter}: ${current.org}`"
                 width="1454"
                 height="2000"
                 class="rounded-[6px] bg-white shadow-2xl first:mt-auto last:mb-auto"
