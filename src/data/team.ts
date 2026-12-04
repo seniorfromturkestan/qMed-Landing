@@ -78,7 +78,7 @@ const members: TeamMember[] = [
   {
     id: 'leyla-muratbekqyzy',
     name: { local: 'Лейла Мұратбекқызы', en: 'Leyla Muratbekqyzy' },
-    role: same('CPO / Co-founder'),
+    role: same('CPO'),
     bio: { RU: '5 лет в разработке цифровых продуктов', KZ: 'Цифрлық өнімдер саласында 5 жыл тәжірибе', EN: '5 years in digital product' },
   },
   { id: 'aizada-amankeldi', name: { local: 'Айзада Аманкелді', en: 'Aizada Amankeldi' }, role: same('Project Manager') },
