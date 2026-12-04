@@ -1,10 +1,32 @@
 <script setup lang="ts">
-// Блоки продукта. Ролики убраны: в них были настоящие фамилии, поликлиника и имя медсестры.
+// Блоки продукта. Ролики временно возвращены до экранов от дизайнера:
+// без автозапуска, с обложкой, файл грузится только после нажатия.
+import { nextTick, ref } from 'vue'
 import { useAppStore } from '../stores/appStore'
-import ScreenPlaceholder from './ScreenPlaceholder.vue'
 import StoreBadges from './StoreBadges.vue'
+import platform1 from '../assets/my-platform-1.mp4'
+import platformVideo from '../assets/desktop-video.mp4'
+import myapp2 from '../assets/my-app-2.mp4'
+import myapp1 from '../assets/my-app-1.mp4'
+import doctorPoster from '../assets/my-platform-1-poster.webp'
+import patientPoster from '../assets/my-app-2-poster.webp'
 
 const store = useAppStore()
+
+/** Два ролика подряд в одном плеере: после первого включается второй */
+function usePlaylist(list: string[]) {
+  const index = ref(0)
+  const el = ref<HTMLVideoElement | null>(null)
+  function onEnded() {
+    index.value = (index.value + 1) % list.length
+    // Второй ролик запускаем сами, после него останавливаемся на обложке первого
+    if (index.value !== 0) nextTick(() => el.value?.play().catch(() => {}))
+  }
+  const setEl = (e: unknown) => (el.value = e as HTMLVideoElement | null)
+  return { index, setEl, onEnded, list }
+}
+const doctor = usePlaylist([platform1, platformVideo])
+const patient = usePlaylist([myapp2, myapp1])
 </script>
 
 <template>
@@ -27,7 +49,18 @@ const store = useAppStore()
           </button>
         </div>
         <div class="w-full md:w-[55%] lg:w-[60%]">
-          <ScreenPlaceholder kind="desktop" label="Экран врача: зоны риска и очередь внимания" size="1440 × 900, 2x" />
+          <video
+            :ref="doctor.setEl"
+            class="aspect-video w-full rounded-card bg-ink object-cover"
+            :src="doctor.list[doctor.index.value]"
+            :poster="doctorPoster"
+            :aria-label="store.t.products.doctorTitle + store.t.products.doctorSpan"
+            controls
+            muted
+            playsinline
+            preload="none"
+            @ended="doctor.onEnded"
+          />
         </div>
       </div>
 
@@ -43,7 +76,18 @@ const store = useAppStore()
           <StoreBadges class="mt-[30px]" />
         </div>
         <div class="w-full md:w-[45%] lg:w-[40%] flex justify-center">
-          <ScreenPlaceholder class="w-full max-w-[280px]" kind="phone" label="Экран пациента: статус на сегодня и показатели за неделю" size="390 × 844, 2x" />
+          <video
+            :ref="patient.setEl"
+            class="aspect-[9/16] w-full max-w-[300px] rounded-card bg-ink object-cover"
+            :src="patient.list[patient.index.value]"
+            :poster="patientPoster"
+            :aria-label="store.t.products.patientTitle + store.t.products.patientSpan"
+            controls
+            muted
+            playsinline
+            preload="none"
+            @ended="patient.onEnded"
+          />
         </div>
       </div>
     </div>
