@@ -1,11 +1,12 @@
 /**
  * Клиент публичного API новостей (бэкенд qMed).
  * Методы открытые: токен и заголовок Authorization не отправляются.
- * Адрес берётся из VITE_API_URL; если переменная не задана - продакшен.
+ * Запросы идут на свой же домен по адресу /api/*, а до бэкенда их доводит прокси:
+ * в разработке - Vite (vite.config.ts), на продакшене - правило в public/_redirects.
  */
 import type { Language } from '../locales/translations'
 
-const API_URL = (import.meta.env.VITE_API_URL || 'https://qmedback.qbots.kz').replace(/\/+$/, '')
+const API_PREFIX = '/api'
 
 /** Язык сайта -> параметр lang бэкенда (единственное место соответствия) */
 const API_LANG: Record<Language, string> = { RU: 'ru', KZ: 'kz', EN: 'en' }
@@ -46,7 +47,7 @@ export class ApiError extends Error {
 
 async function get<T>(path: string, params: Record<string, string | number>, signal?: AbortSignal): Promise<T> {
   const query = new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]))
-  const res = await fetch(`${API_URL}${path}?${query}`, { signal, headers: { Accept: 'application/json' } })
+  const res = await fetch(`${API_PREFIX}${path}?${query}`, { signal, headers: { Accept: 'application/json' } })
   if (!res.ok) throw new ApiError(res.status)
   return res.json() as Promise<T>
 }
