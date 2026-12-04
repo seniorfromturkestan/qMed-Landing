@@ -29,7 +29,7 @@ const cover = computed(() => (broken.value ? null : props.item.cover_image_url))
     :class="featured ? 'md:grid md:grid-cols-12 md:items-center md:gap-x-6' : ''"
   >
     <!-- Обложка: одна пропорция 3:2 на всех карточках -->
-    <span class="block aspect-[3/2] overflow-hidden rounded-[14px] bg-pale" :class="featured ? 'md:col-span-7' : ''">
+    <span class="block aspect-[3/2] overflow-hidden rounded-[14px] bg-[#eef3ff]" :class="featured ? 'md:col-span-7' : ''">
       <img v-if="cover" :src="cover" :alt="item.title" loading="lazy" class="news-img h-full w-full object-cover" @error="broken = true" />
     </span>
     <span class="block" :class="featured ? 'px-2 pb-3 pt-5 md:col-span-5 md:py-4 md:pr-6' : 'px-2 pb-3 pt-4'">
