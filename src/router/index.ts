@@ -43,8 +43,8 @@ const routes = [
   ...certificateRoutes,
   // Временная страница образца стиля (удаляется на этапе 8)
   { path: '/style-sample', name: 'style-sample', component: () => import('../views/StyleSampleView.vue'), meta: { hideLayout: true } },
-  // Неизвестный адрес: на главную (отдельной страницы 404 нет)
-  { path: '/:pathMatch(.*)*', redirect: '/' },
+  // Неизвестный адрес
+  { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('../views/NotFoundView.vue') },
 ]
 
 // Скролл наверх при смене маршрута, сохраняя позицию при «назад».

@@ -96,6 +96,7 @@ export interface TranslationSchema {
     articleError: string
     retry: string
   }
+  notFound: { title: string; text: string; home: string }
   recommendations: {
     title: string
     titleSpan: string
@@ -295,6 +296,7 @@ export const translations: Record<Language, TranslationSchema> = {
       articleError: 'Не удалось загрузить новость',
       retry: 'Повторить',
     },
+    notFound: { title: 'Страница не найдена', text: 'Такой страницы нет. Возможно, адрес изменился.', home: 'На главную' },
     recommendations: {
       title: 'Нас ',
       titleSpan: 'рекомендуют',
@@ -497,6 +499,7 @@ export const translations: Record<Language, TranslationSchema> = {
       articleError: 'Жаңалықты жүктеу мүмкін болмады',
       retry: 'Қайталау',
     },
+    notFound: { title: 'Бет табылмады', text: 'Мұндай бет жоқ. Мекенжайы өзгерген болуы мүмкін.', home: 'Басты бетке' },
     recommendations: {
       title: 'Бізді ',
       titleSpan: 'ұсынады',
@@ -699,6 +702,7 @@ export const translations: Record<Language, TranslationSchema> = {
       articleError: 'Failed to load the article',
       retry: 'Try again',
     },
+    notFound: { title: 'Page not found', text: 'This page doesn’t exist. The address may have changed.', home: 'Go to homepage' },
     recommendations: {
       title: 'Recommended by ',
       titleSpan: 'healthcare organizations',
