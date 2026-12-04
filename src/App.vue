@@ -18,10 +18,10 @@ const hideLayout = computed(() => route.meta.hideLayout === true)
 </script>
 
 <template>
-  <div class="min-h-screen flex flex-col bg-white text-black">
+  <div class="min-h-screen flex flex-col bg-white text-ink">
     <AppHeader v-if="!hideLayout" />
 
-    <main class="flex-1" :class="{ 'pt-[70px]': !hideLayout }">
+    <main id="main" tabindex="-1" class="flex-1 outline-none" :class="{ 'pt-[var(--header-h)]': !hideLayout }">
       <!-- Контент страницы подставляется маршрутизатором -->
       <RouterView />
     </main>

@@ -105,117 +105,82 @@ async function copyLink() {
 </script>
 
 <template>
-  <!-- Шапка статьи -->
-  <section class="border-b border-black/10 bg-[#f7f7f7]">
-    <div class="mx-auto max-w-container px-5 pt-10 pb-16 md:pt-14 md:pb-20">
-      <div class="mx-auto max-w-[720px]">
-        <nav class="flex flex-wrap items-center gap-2 text-[13px] text-black/50" aria-label="breadcrumb">
-          <RouterLink to="/" class="transition hover:text-primary">{{ store.t.blog.home }}</RouterLink>
-          <span>/</span>
-          <RouterLink to="/news" class="transition hover:text-primary">{{ store.t.blog.crumb }}</RouterLink>
-        </nav>
+  <article class="wrap pb-[clamp(56px,8vw,96px)] pt-[clamp(32px,5vw,64px)]">
+    <nav class="t-small flex flex-wrap items-center gap-1 text-ink/64" aria-label="breadcrumb">
+      <RouterLink to="/" class="crumb">{{ store.t.blog.home }}</RouterLink>
+      <span aria-hidden="true">/</span>
+      <RouterLink to="/news" class="crumb !ml-0">{{ store.t.blog.crumb }}</RouterLink>
+    </nav>
 
-        <template v-if="article">
-          <h1 class="mt-5 text-[28px] font-bold leading-tight tracking-tight md:text-[40px]">
-            {{ article.title }}
-          </h1>
-          <time :datetime="article.published_at" class="mt-6 block text-sm text-black/50">{{ date }}</time>
-        </template>
+    <template v-if="article">
+      <header class="mt-4 lg:grid lg:grid-cols-12 lg:gap-x-6">
+        <h1 class="article-title lg:col-span-9">{{ article.title }}</h1>
+        <time :datetime="article.published_at" class="t-small t-muted nums mt-5 block lg:col-span-9">{{ date }}</time>
+      </header>
 
-        <!-- Загрузка: заглушка заголовка и даты -->
-        <div v-else-if="status === 'loading'" aria-hidden="true" class="mt-5 animate-pulse">
-          <div class="h-8 w-full rounded-full bg-black/10 md:h-10" />
-          <div class="mt-3 h-8 w-2/3 rounded-full bg-black/10 md:h-10" />
-          <div class="mt-6 h-4 w-32 rounded-full bg-black/10" />
-        </div>
+      <!-- Обложка: та же пропорция 3:2, что на карточках -->
+      <div v-if="article.cover_image_url" class="mt-8 aspect-[3/2] overflow-hidden rounded-plane bg-ink/[0.06] lg:mt-12 lg:w-[83.333%]">
+        <img :src="article.cover_image_url" :alt="article.title" class="h-full w-full object-cover" />
       </div>
-    </div>
-  </section>
 
-  <!-- Тело статьи -->
-  <section class="bg-white">
-    <div class="mx-auto max-w-container px-5">
-      <template v-if="article">
-        <!-- Обложка -->
-        <figure v-if="article.cover_image_url" class="mx-auto -mt-8 max-w-[960px] md:-mt-10">
-          <img
-            :src="article.cover_image_url"
-            :alt="article.title"
-            class="aspect-[16/9] w-full rounded-[16px] object-cover shadow-[0_15px_40px_rgba(0,0,0,0.12)]"
-          />
-        </figure>
+      <!-- Текст: колонка чтения 720 px со сдвигом от левого края -->
+      <div class="lg:grid lg:grid-cols-12 lg:gap-x-6">
+        <div class="lg:col-span-8 lg:col-start-3">
+          <MarkdownContent class="max-w-read py-10 lg:py-14" :source="article.content" />
 
-        <MarkdownContent class="mx-auto max-w-[720px] py-12" :source="article.content" />
-
-        <div class="mx-auto max-w-[720px]">
-          <!-- Назад к списку -->
-          <RouterLink
-            to="/news"
-            class="inline-flex items-center gap-2 text-sm font-semibold text-primary transition hover:opacity-70"
-          >
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg>
-            {{ store.t.blog.all }}
-          </RouterLink>
-
-          <!-- Поделиться -->
-          <div class="mb-16 mt-8 flex flex-wrap items-center gap-3 border-t border-black/10 pt-5 text-sm text-black/50">
-            <span>{{ store.t.blog.share }}</span>
-            <a
-              v-for="s in shareLinks"
-              :key="s.label"
-              :href="s.href"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="rounded-btn border border-black/10 px-3.5 py-2 font-medium text-black/75 transition hover:border-primary hover:text-primary"
-            >{{ s.label }}</a>
-            <button
-              type="button"
-              class="rounded-btn border border-black/10 px-3.5 py-2 font-medium text-black/75 transition hover:border-primary hover:text-primary"
-              @click="copyLink"
-            >{{ copied ? store.t.blog.copied : store.t.blog.copy }}</button>
+          <div class="max-w-read border-t border-ink/10 pt-6">
+            <RouterLink to="/news" class="link inline-flex min-h-[44px] items-center">{{ store.t.blog.all }}</RouterLink>
+            <div class="mt-4 flex flex-wrap items-center gap-2">
+              <span class="t-small t-muted mr-2">{{ store.t.blog.share }}</span>
+              <a v-for="s in shareLinks" :key="s.label" :href="s.href" target="_blank" rel="noopener noreferrer" class="btn btn-secondary !min-h-[44px] !px-4 !text-sm">{{ s.label }}</a>
+              <button type="button" class="btn btn-secondary !min-h-[44px] !px-4 !text-sm" @click="copyLink">{{ copied ? store.t.blog.copied : store.t.blog.copy }}</button>
+            </div>
           </div>
         </div>
-      </template>
-
-      <!-- Загрузка: заглушка обложки и текста -->
-      <div v-else-if="status === 'loading'" aria-hidden="true" class="animate-pulse pb-16">
-        <div class="mx-auto -mt-8 aspect-[16/9] max-w-[960px] rounded-[16px] bg-[#e5e5e5] md:-mt-10" />
-        <div class="mx-auto max-w-[720px] space-y-4 py-12">
-          <div class="h-4 w-full rounded-full bg-black/10" />
-          <div class="h-4 w-full rounded-full bg-black/10" />
-          <div class="h-4 w-5/6 rounded-full bg-black/10" />
-          <div class="h-4 w-full rounded-full bg-black/10" />
-          <div class="h-4 w-2/3 rounded-full bg-black/10" />
-        </div>
       </div>
+    </template>
 
-      <!-- Ошибка -->
-      <div v-else class="py-20 text-center">
-        <p class="text-black/50">{{ store.t.blog.articleError }}</p>
-        <button
-          type="button"
-          class="mt-5 inline-flex items-center rounded-btn border-2 border-black px-7 py-3 text-sm font-medium transition hover:bg-black hover:text-white"
-          @click="load"
-        >
-          {{ store.t.blog.retry }}
-        </button>
-      </div>
+    <!-- Загрузка -->
+    <div v-else-if="status === 'loading'" aria-hidden="true" class="mt-6 animate-pulse">
+      <div class="h-10 w-full max-w-[720px] rounded-full bg-ink/[0.06]" />
+      <div class="mt-3 h-10 w-2/3 max-w-[480px] rounded-full bg-ink/[0.06]" />
+      <div class="mt-6 h-4 w-32 rounded-full bg-ink/[0.06]" />
+      <div class="mt-10 aspect-[3/2] rounded-plane bg-ink/[0.06] lg:w-[83.333%]" />
     </div>
-  </section>
+
+    <!-- Ошибка -->
+    <div v-else class="py-16">
+      <p class="t-lead">{{ store.t.blog.articleError }}</p>
+      <button type="button" class="btn btn-secondary mt-5" @click="load">{{ store.t.blog.retry }}</button>
+    </div>
+  </article>
 
   <!-- Другие новости -->
-  <section v-if="article && others.length" class="bg-[#f7f7f7]">
-    <div class="mx-auto max-w-container px-5 py-16">
-      <h2 class="text-center text-3xl font-bold">
-        {{ store.t.blog.other }}<span class="text-primary">{{ store.t.blog.otherSpan }}</span>
-      </h2>
-      <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        <div v-for="(item, i) in others" :key="item.slug" v-reveal="i * 70" class="reveal">
-          <NewsCard :item="item" />
-        </div>
+  <section v-if="article && others.length" class="section bg-tint">
+    <div class="wrap">
+      <h2 class="t-h2">{{ store.t.blog.other }}{{ store.t.blog.otherSpan }}</h2>
+      <div class="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        <NewsCard v-for="item in others" :key="item.slug" :item="item" />
       </div>
     </div>
   </section>
 
   <ContactBanner />
 </template>
+
+<style scoped>
+.article-title {
+  font-size: clamp(1.875rem, 1.2rem + 3vw, 3.5rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+.crumb {
+  @apply -ml-1 inline-flex min-h-[44px] items-center rounded-[6px] px-1;
+  transition: color 160ms ease;
+}
+.crumb:hover {
+  @apply text-primary;
+}
+</style>

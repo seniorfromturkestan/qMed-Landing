@@ -6,6 +6,10 @@ import { getRecommendations } from '../data/recommendations'
 const store = useAppStore()
 const t = computed(() => store.t.recommendations)
 const letters = computed(() => getRecommendations(store.lang))
+// Ведущее письмо - то, где есть измеримый факт; остальные идут строками
+const indexed = computed(() => letters.value.map((l, i) => ({ l, i })))
+const lead = computed(() => indexed.value.find((x) => x.l.fact) ?? indexed.value[0])
+const rest = computed(() => indexed.value.filter((x) => x !== lead.value))
 
 // ── Просмотр письма ─────────────────────────────────────────────
 const index = ref<number | null>(null)
@@ -75,57 +79,39 @@ onUnmounted(unlock)
 </script>
 
 <template>
-  <section id="recommendations" class="relative overflow-hidden bg-[#f4f7ff] scroll-mt-[70px]">
-    <div class="relative z-10 mx-auto max-w-container px-5 py-20">
-      <div v-reveal class="reveal text-center">
-        <h2 class="mb-4 text-3xl font-bold md:text-5xl">
-          {{ t.title }}<span class="text-primary">{{ t.titleSpan }}</span>
-        </h2>
-        <p class="mx-auto max-w-2xl text-black/50">{{ t.subtitle }}</p>
+  <section id="recommendations" class="section">
+    <div class="wrap">
+      <div class="lg:grid lg:grid-cols-12 lg:gap-x-6">
+        <h2 class="t-h2 lg:col-span-6">{{ t.title }}{{ t.titleSpan }}</h2>
+        <p class="t-lead t-muted mt-3 lg:col-span-5 lg:col-start-8 lg:mt-2">{{ t.subtitle }}</p>
       </div>
 
-      <div class="scrollbar-none -mx-5 mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-6 lg:mx-0 lg:flex-wrap lg:justify-center lg:gap-6 lg:overflow-visible lg:px-0 lg:pb-0">
-        <div v-for="(l, i) in letters" :key="l.id" v-reveal="i * 70" class="reveal w-[84vw] max-w-[380px] shrink-0 snap-center lg:w-[calc(33.333%-16px)] lg:max-w-none">
-          <article class="group relative flex h-full flex-col overflow-hidden rounded-[20px] bg-white shadow-[0_15px_40px_rgba(27,89,248,0.10)] transition-all duration-500 ease-out hover:-translate-y-2 hover:shadow-[0_24px_50px_rgba(27,89,248,0.22)]">
-            <!-- Письмо -->
-            <div class="relative h-[230px] overflow-hidden bg-gradient-to-br from-primary to-[#0b2d8a]">
-              <div aria-hidden="true" class="absolute inset-0 bg-[radial-gradient(circle_at_80%_15%,rgba(255,255,255,0.28),transparent_50%)]" />
-              <img
-                :src="l.versions[0].thumb"
-                :alt="`${t.letter}: ${l.org}`"
-                width="480"
-                height="660"
-                loading="lazy"
-                class="absolute left-1/2 top-7 w-[230px] -translate-x-1/2 rotate-[4deg] rounded-[6px] shadow-[0_20px_45px_rgba(0,0,0,0.4)] transition-transform duration-500 ease-out group-hover:-translate-y-2 group-hover:rotate-0"
-              />
-              <span class="absolute right-3 top-3 rounded-full bg-[#05070f]/55 px-3 py-1 text-xs font-semibold text-white backdrop-blur">{{ l.versions.map((v) => langName[v.lang]).join(' · ') }}<template v-if="l.versions[0].pages.length > 1"> · {{ l.versions[0].pages.length }} {{ t.pagesShort }}</template></span>
+      <!-- «1 + 3»: слева три письма строками, справа письмо с измеримым результатом -->
+      <div class="mt-10 lg:mt-14 lg:grid lg:grid-cols-12 lg:gap-x-6">
+        <article v-if="lead" class="plane p-6 sm:p-10 lg:order-2 lg:col-span-7">
+          <p v-if="lead.l.fact" class="t-h3 nums">{{ lead.l.fact }}</p>
+          <blockquote class="quote mt-4">{{ lead.l.quote }}</blockquote>
+          <p v-if="lead.l.translated" class="t-small t-muted mt-2">{{ t.translated }}</p>
+          <div class="mt-8 flex items-end gap-5">
+            <img :src="lead.l.versions[0].thumb" alt="" width="480" height="660" loading="lazy" class="w-[96px] shrink-0 rounded-[4px] border border-ink/10" />
+            <div class="min-w-0">
+              <h3 class="font-semibold leading-snug">{{ lead.l.org }}</h3>
+              <p class="t-small t-muted nums mt-1">{{ lead.l.position }} {{ lead.l.signer }}, {{ lead.l.date }}</p>
+              <button type="button" aria-haspopup="dialog" :aria-label="`${t.read}: ${lead.l.org}`" class="link t-small mt-1 inline-flex min-h-[44px] items-center" @click="open(lead.i, $event)">{{ t.read }}</button>
             </div>
+          </div>
+        </article>
 
-            <div class="flex flex-1 flex-col p-6">
-              <svg class="h-7 w-7 text-primary" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 6C6 7.500 3.500 10.700 3.500 14.500 3.500 17 5.200 19 7.500 19s4-1.700 4-4-1.600-3.800-3.600-3.800c-.3 0-.6 0-.8.1.5-1.500 1.800-2.900 3.700-3.800L10 6zm9.500 0c-4 1.500-6.500 4.700-6.500 8.500 0 2.500 1.700 4.500 4 4.500s4-1.700 4-4-1.600-3.800-3.600-3.800c-.3 0-.6 0-.8.1.5-1.500 1.800-2.900 3.700-3.800L19.500 6z" /></svg>
-              <p v-if="l.fact" class="mt-4 inline-flex self-start rounded-full bg-primary/10 px-3 py-1.5 text-[13px] font-semibold text-primary">{{ l.fact }}</p>
-              <blockquote class="mt-4 text-[15px] leading-relaxed text-black/80">{{ l.quote }}</blockquote>
-              <p v-if="l.translated" class="mt-2 text-xs text-black/40">{{ t.translated }}</p>
-
-              <div class="mt-auto pt-6">
-                <div class="border-t border-black/[0.07] pt-4">
-                  <h3 class="text-[15px] font-bold leading-snug">{{ l.org }}</h3>
-                  <p class="mt-1 text-sm text-black/55">{{ l.position }} {{ l.signer }}<br />{{ l.date }}</p>
-                  <button
-                    type="button"
-                    aria-haspopup="dialog"
-                    :aria-label="`${t.read}: ${l.org}`"
-                    class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary after:absolute after:inset-0 after:rounded-[20px] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-primary"
-                    @click="open(i, $event)"
-                  >
-                    {{ t.read }}
-                    <svg class="h-4 w-4 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>
-                  </button>
-                </div>
-              </div>
+        <ul class="mt-6 lg:order-1 lg:col-span-5 lg:mt-0 lg:pr-6">
+          <li v-for="r in rest" :key="r.l.id" class="flex gap-4 border-t border-ink/10 py-5 last:border-b">
+            <img :src="r.l.versions[0].thumb" alt="" width="480" height="660" loading="lazy" class="h-[76px] w-[55px] shrink-0 rounded-[3px] border border-ink/10 object-cover object-top" />
+            <div class="min-w-0">
+              <h3 class="font-semibold leading-snug">{{ r.l.org }}</h3>
+              <p class="t-small t-muted nums mt-1">{{ r.l.position }} {{ r.l.signer }}, {{ r.l.date }}</p>
+              <button type="button" aria-haspopup="dialog" :aria-label="`${t.read}: ${r.l.org}`" class="link t-small inline-flex min-h-[44px] items-center" @click="open(r.i, $event)">{{ t.read }}</button>
             </div>
-          </article>
-        </div>
+          </li>
+        </ul>
       </div>
     </div>
 
@@ -195,6 +181,12 @@ onUnmounted(unlock)
 </template>
 
 <style scoped>
+.quote {
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
 .letter-btn {
   @apply flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-[#05070f]/60 text-white transition hover:border-primary hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white;
 }

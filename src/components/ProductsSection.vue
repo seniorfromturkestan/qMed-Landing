@@ -30,25 +30,16 @@ const patient = usePlaylist([myapp2, myapp1])
 </script>
 
 <template>
-  <section id="features" class="relative overflow-hidden bg-white scroll-mt-[70px]">
-    <div class="relative z-10 max-w-container mx-auto px-[20px] py-[90px] flex flex-col gap-[90px]">
-      <!-- Блок 1: Платформа для врача -->
-      <div id="platform" class="flex flex-col md:flex-row items-center gap-[50px] scroll-mt-[90px]">
-        <div class="w-full md:w-[45%] lg:w-[40%]">
-          <h3 class="text-3xl md:text-4xl font-bold">
-            {{ store.t.products.doctorTitle }}<span class="text-primary">{{ store.t.products.doctorSpan }}</span>
-          </h3>
-          <p class="mt-[20px] text-lg text-black/60 leading-relaxed">
-            {{ store.t.products.doctorText }}
-          </p>
-          <button
-            class="btn-glow mt-[30px] text-white rounded-btn px-[30px] py-[12px] font-medium"
-            @click="store.openDemoModal"
-          >
-            {{ store.t.products.doctorBtn }}
-          </button>
+  <section id="features" class="section bg-tint">
+    <div class="wrap flex flex-col gap-[clamp(64px,9vw,120px)]">
+      <!-- Платформа для врача: текст узкой колонкой, экран широкий -->
+      <div id="platform" class="grid-12 items-center gap-y-8">
+        <div class="col-span-4 md:col-span-4">
+          <h2 class="t-h2">{{ store.t.products.doctorTitle }}{{ store.t.products.doctorSpan }}</h2>
+          <p class="t-body t-muted mt-5">{{ store.t.products.doctorText }}</p>
+          <button type="button" class="btn btn-primary mt-8" @click="store.openDemoModal">{{ store.t.products.doctorBtn }}</button>
         </div>
-        <div class="w-full md:w-[55%] lg:w-[60%]">
+        <div class="col-span-4 md:col-span-8">
           <video
             :ref="doctor.setEl"
             class="aspect-video w-full rounded-card bg-ink object-cover"
@@ -64,21 +55,12 @@ const patient = usePlaylist([myapp2, myapp1])
         </div>
       </div>
 
-      <!-- Блок 2: Приложение для пациента -->
-      <div id="patient-app" class="flex flex-col md:flex-row-reverse items-center gap-[50px] scroll-mt-[90px]">
-        <div class="w-full md:w-[55%] lg:w-[60%]">
-          <h3 class="text-3xl md:text-4xl font-bold">
-            {{ store.t.products.patientTitle }}<span class="text-primary">{{ store.t.products.patientSpan }}</span>
-          </h3>
-          <p class="mt-[20px] text-lg text-black/60 leading-relaxed">
-            {{ store.t.products.patientText }}
-          </p>
-          <StoreBadges class="mt-[30px]" />
-        </div>
-        <div class="w-full md:w-[45%] lg:w-[40%] flex justify-center">
+      <!-- Приложение для пациента: зеркально, экран слева -->
+      <div id="patient-app" class="grid-12 items-center gap-y-8">
+        <div class="order-2 col-span-4 flex justify-center md:order-1 md:col-span-5 md:justify-start md:pl-[8%]">
           <video
             :ref="patient.setEl"
-            class="aspect-[9/16] w-full max-w-[300px] rounded-card bg-ink object-cover"
+            class="aspect-[9/16] w-full max-w-[300px] rounded-plane bg-ink object-cover"
             :src="patient.list[patient.index.value]"
             :poster="patientPoster"
             :aria-label="store.t.products.patientTitle + store.t.products.patientSpan"
@@ -88,6 +70,11 @@ const patient = usePlaylist([myapp2, myapp1])
             preload="none"
             @ended="patient.onEnded"
           />
+        </div>
+        <div class="order-1 col-span-4 md:order-2 md:col-span-6 md:col-start-7">
+          <h2 class="t-h2">{{ store.t.products.patientTitle }}{{ store.t.products.patientSpan }}</h2>
+          <p class="t-body t-muted mt-5">{{ store.t.products.patientText }}</p>
+          <StoreBadges class="mt-8" />
         </div>
       </div>
     </div>

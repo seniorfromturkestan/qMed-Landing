@@ -9,6 +9,8 @@ const props = defineProps<{
   open: boolean
   /** Название окна для скринридера */
   label: string
+  /** Лист на весь экран (мобильное меню) */
+  sheet?: boolean
 }>()
 const emit = defineEmits<{ close: [] }>()
 
@@ -65,7 +67,8 @@ onUnmounted(unlock)
     <Transition name="dialog">
       <div
         v-if="open"
-        class="fixed inset-0 z-[60] flex items-end justify-center bg-ink/60 sm:items-center sm:p-6"
+        class="fixed inset-0 z-[60] flex justify-center bg-ink/60"
+        :class="sheet ? '' : 'items-end sm:items-center sm:p-6'"
         @click.self="emit('close')"
       >
         <div
@@ -74,7 +77,8 @@ onUnmounted(unlock)
           aria-modal="true"
           :aria-label="label"
           tabindex="-1"
-          class="max-h-[100dvh] w-full overflow-y-auto outline-none sm:max-h-[calc(100dvh-48px)] sm:w-auto"
+          class="w-full overflow-y-auto outline-none"
+          :class="sheet ? 'h-[100dvh] bg-white' : 'max-h-[100dvh] sm:max-h-[calc(100dvh-48px)] sm:w-auto'"
         >
           <slot />
         </div>

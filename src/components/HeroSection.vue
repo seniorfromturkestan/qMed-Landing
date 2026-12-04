@@ -1,259 +1,156 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { computed } from 'vue'
 import { useAppStore } from '../stores/appStore'
 import SiteLink from './SiteLink.vue'
+import ScreenPlaceholder from './ScreenPlaceholder.vue'
+import minzdrav from '../assets/partners/minzdrav.webp'
+import cardio from '../assets/partners/cardio-ass.webp'
+import rphc from '../assets/partners/rphc.webp'
+import kaznmu from '../assets/partners/kaznmu.webp'
+import astanaHub from '../assets/partners/astana-hub.webp'
 
 const store = useAppStore()
 
-// Слова для эффекта печатной машинки
-const words = computed(() => store.t.hero.words)
-
-const typed = ref('')
-let wordIndex = 0
-let charIndex = 0
-let isDeleting = false
-let timer: ReturnType<typeof setTimeout> | undefined
-
-const TYPE_SPEED = 120
-const DELETE_SPEED = 60
-const PAUSE_AFTER_TYPE = 1800
-const PAUSE_AFTER_DELETE = 400
-
-function tick() {
-  const currentList = words.value
-  const current = currentList[wordIndex % currentList.length] || ''
-  if (!isDeleting) {
-    charIndex++
-    typed.value = current.slice(0, charIndex)
-    if (charIndex >= current.length) {
-      isDeleting = true
-      timer = setTimeout(tick, PAUSE_AFTER_TYPE)
-      return
-    }
-    timer = setTimeout(tick, TYPE_SPEED)
-  } else {
-    charIndex--
-    typed.value = current.slice(0, charIndex)
-    if (charIndex <= 0) {
-      isDeleting = false
-      wordIndex = (wordIndex + 1) % currentList.length
-      timer = setTimeout(tick, PAUSE_AFTER_DELETE)
-      return
-    }
-    timer = setTimeout(tick, DELETE_SPEED)
-  }
-}
-
-const patientCount = ref(0)
-const heroStatRef = ref<HTMLElement | null>(null)
-const heroHasAnimated = ref(false)
-
-function animatePatientCount() {
-  const duration = 1800
-  const startTime = performance.now()
-  const target = 10000
-  
-  function update(now: number) {
-    const elapsed = now - startTime
-    const progress = Math.min(elapsed / duration, 1)
-    const easeProgress = progress * (2 - progress) // easeOutQuad
-    
-    patientCount.value = Math.floor(target * easeProgress)
-    
-    if (progress < 1) {
-      requestAnimationFrame(update)
-    } else {
-      patientCount.value = target
-    }
-  }
-  requestAnimationFrame(update)
-}
+const partners = computed(() => [
+  { name: store.t.hero.grants.healthMinistry, href: 'https://www.gov.kz/memleket/entities/dsm', img: minzdrav },
+  { name: store.t.hero.grants.cardioAssoc, href: 'https://cardio-assoc.kz/', img: cardio },
+  { name: store.t.hero.grants.rphc, href: 'https://pmsp-almaly.kz/', img: rphc },
+  { name: store.t.hero.grants.asfendiyarov, href: 'https://kaznmu.edu.kz', img: kaznmu },
+  { name: 'Astana Hub', href: 'https://astanahub.com', img: astanaHub, wide: true },
+])
 
 function scrollToApp() {
-  const el = document.getElementById('patient-app')
-  if (el) {
-    el.scrollIntoView({ behavior: 'smooth' })
-  }
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  document.getElementById('patient-app')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' })
 }
-
-onMounted(() => {
-  timer = setTimeout(tick, TYPE_SPEED)
-  
-  const observer = new IntersectionObserver((entries) => {
-    const entry = entries[0]
-    if (entry.isIntersecting && !heroHasAnimated.value) {
-      heroHasAnimated.value = true
-      animatePatientCount()
-      observer.disconnect()
-    }
-  }, {
-    threshold: 0.1
-  })
-  
-  if (heroStatRef.value) {
-    observer.observe(heroStatRef.value)
-  }
-})
-onUnmounted(() => {
-  if (timer) clearTimeout(timer)
-})
 </script>
 
 <template>
-  <section class="relative overflow-hidden bg-white">
-    <div class="relative max-w-container mx-auto px-[20px] pt-[80px] pb-[60px]">
+  <section class="overflow-x-clip bg-white">
+    <div class="wrap pb-[clamp(72px,9vw,120px)] pt-[clamp(36px,5vw,72px)]">
+      <h1 class="t-display max-w-[16ch] lg:max-w-[18ch]">{{ store.t.hero.subtitle }}</h1>
 
-      <!-- Гигантский заголовок — выравнивание влево -->
-      <h1 v-reveal class="reveal min-h-[2em] sm:min-h-0 text-[clamp(2.75rem,14vw,3.75rem)] sm:text-6xl md:text-7xl lg:text-8xl tracking-tight leading-none">
-        <span class="block font-bold text-black sm:inline">qMed</span>
-        <span class="block whitespace-nowrap font-bold sm:ml-4 sm:inline">
-          <span class="text-primary">{{ typed }}</span><span class="cursor text-primary">|</span>
-        </span>
-      </h1>
-
-      <!-- Описание -->
-      <div v-reveal="120" class="reveal mt-8 max-w-2xl">
-        <p class="text-primary font-semibold text-xl md:text-2xl">
-          {{ store.t.hero.subtitle }}
-        </p>
-        <p class="mt-3 text-black/70 text-lg md:text-xl leading-relaxed">
-          {{ store.t.hero.description }}
-        </p>
-      </div>
-
-      <!-- Кнопки — как в Platonus: залитая + обводка -->
-      <div v-reveal="220" class="reveal mt-10 flex flex-col sm:flex-row gap-4">
-        <button
-          class="btn-glow text-white rounded-full px-8 py-3.5 font-medium text-base cursor-pointer"
-          @click="scrollToApp"
-        >
-          {{ store.t.hero.downloadApp }}
-        </button>
-        <button
-          class="rounded-full px-8 py-3.5 font-medium text-base border-2 border-black text-black hover:bg-black hover:text-white transition-all duration-300"
-          @click="store.openDemoModal"
-        >
-          {{ store.t.hero.requestDemo }}
-        </button>
-      </div>
-
-      <!-- Большая статистика -->
-      <div ref="heroStatRef" v-reveal="320" class="reveal mt-16 flex items-end justify-between gap-4 sm:justify-start md:items-center md:flex-wrap">
-        <div class="min-w-0 text-4xl md:text-6xl font-bold tracking-tight text-black leading-none flex flex-col items-start gap-2 md:flex-row md:items-baseline md:flex-wrap">
-          <span class="tabular-nums inline-block min-w-[105px] md:min-w-[185px]">
-            {{ patientCount.toLocaleString(store.lang === 'KZ' ? 'kk-KZ' : store.lang === 'EN' ? 'en-US' : 'ru-RU') }}+
-          </span>
-          <span class="text-2xl sm:text-3xl md:text-5xl font-bold tracking-tight leading-tight text-black">{{ store.t.hero.patientsCount }}</span>
+      <div class="mt-10 lg:mt-16 lg:grid lg:grid-cols-12 lg:gap-x-6">
+        <div class="lg:col-span-4 lg:pt-4">
+          <p class="t-lead">{{ store.t.hero.description }}</p>
+          <div class="mt-8 flex flex-col items-stretch gap-3 sm:flex-row lg:flex-col lg:items-start">
+            <button type="button" class="btn btn-primary" @click="scrollToApp">{{ store.t.hero.downloadApp }}</button>
+            <button type="button" class="btn btn-secondary" @click="store.openDemoModal">{{ store.t.hero.requestDemo }}</button>
+          </div>
+          <dl class="mt-10 border-t border-ink/10 pt-5">
+            <dt class="nums text-[2rem] font-bold leading-none tracking-tight">{{ (10000).toLocaleString(store.lang === 'KZ' ? 'kk-KZ' : store.lang === 'EN' ? 'en-US' : 'ru-RU') }}+</dt>
+            <dd class="t-small t-muted mt-1">{{ store.t.hero.patientsCount }}</dd>
+          </dl>
+          <SiteLink to="/#recommendations" class="link t-small mt-3 inline-flex min-h-[44px] items-center">{{ store.t.recommendations.heroLink }}</SiteLink>
         </div>
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-12 h-12 md:w-16 md:h-16 text-primary shrink-0 inline-block align-middle">
-          <circle cx="12" cy="12" r="10" />
-          <path d="M8 14s1.5 2 4 2 4-2 4-2" />
-          <line x1="9" x2="9.01" y1="9" y2="9" />
-          <line x1="15" x2="15.01" y1="9" y2="9" />
-        </svg>
-      </div>
 
-      <!-- Ссылка на рекомендательные письма -->
-      <div v-reveal="360" class="reveal mt-7">
-        <SiteLink
-          to="/#recommendations"
-          class="group inline-flex items-center gap-3 rounded-full border border-primary/25 bg-primary/[0.06] py-2.5 pl-3 pr-5 text-sm font-semibold text-primary transition hover:border-primary hover:bg-primary hover:text-white md:text-base"
-        >
-          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-white transition group-hover:bg-white group-hover:text-primary">
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7" /></svg>
-          </span>
-          {{ store.t.recommendations.heroLink }}
-          <svg class="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>
-        </SiteLink>
-      </div>
-
-    </div>
-
-    <!-- Партнёры / доверие -->
-    <div v-reveal="400" class="reveal bg-[#F7F7F7]">
-      <div class="partners-scroll max-w-container mx-auto overflow-hidden">
-        <div class="partners-track flex w-max items-center lg:mx-auto">
-          <div
-            v-for="copy in 2"
-            :key="copy"
-            class="partners-group flex shrink-0 items-center gap-7 pr-7 lg:gap-5 lg:pr-0"
-            :class="{ 'lg:hidden': copy === 2 }"
-            :aria-hidden="copy === 2 ? 'true' : undefined"
-          >
-
-            
-
-        <!-- Министерство здравоохранения -->
-            <a href="https://www.gov.kz/memleket/entities/dsm" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 shrink-0 transition-opacity hover:opacity-70">
-              <img src="../assets/partners/minzdrav.webp" :alt="store.t.hero.grants.healthMinistry" class="h-10 md:h-12 w-auto object-contain" />
-              <span class="text-xs md:text-sm font-medium text-black/70 min-w-[150px] md:min-w-[175px] max-w-[190px] leading-tight shrink-0">{{ store.t.hero.grants.healthMinistry }}</span>
-            </a>
-
-            <div class="hidden md:block w-px h-8 bg-black/10 shrink-0" />
-
-        <!-- Ассоциация кардиологов -->
-            <a href="https://cardio-assoc.kz/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 shrink-0 transition-opacity hover:opacity-70">
-              <img src="../assets/partners/cardio-ass.webp" :alt="store.t.hero.grants.cardioAssoc" class="h-10 md:h-12 w-auto object-contain" />
-              <span class="text-xs md:text-sm font-medium text-black/70 min-w-[130px] md:min-w-[150px] max-w-[160px] leading-tight shrink-0">{{ store.t.hero.grants.cardioAssoc }}</span>
-            </a>
-
-            <div class="hidden md:block w-px h-8 bg-black/10 shrink-0" />
-
-        <!-- Республиканский центр ПМСП -->
-            <a href="https://pmsp-almaly.kz/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 shrink-0 transition-opacity hover:opacity-70">
-              <img src="../assets/partners/rphc.webp" :alt="store.t.hero.grants.rphc" class="h-10 md:h-12 w-auto object-contain" />
-              <span class="text-xs md:text-sm font-medium text-black/70 min-w-[130px] md:min-w-[150px] max-w-[160px] leading-tight shrink-0">{{ store.t.hero.grants.rphc }}</span>
-            </a>
-
-            <div class="hidden md:block w-px h-8 bg-black/10 shrink-0" />
-
-        <!-- Мединститут Асфендиярова -->
-            <a href="https://kaznmu.edu.kz" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 shrink-0 transition-opacity hover:opacity-70">
-              <img src="../assets/partners/kaznmu.webp" :alt="store.t.hero.grants.asfendiyarov" class="h-10 md:h-12 w-auto object-contain" />
-              <span class="text-xs md:text-sm font-medium text-black/70 min-w-[120px] md:min-w-[140px] max-w-[150px] leading-tight shrink-0">{{ store.t.hero.grants.asfendiyarov }}</span>
-            </a>
-
-            <div class="hidden md:block w-px h-8 bg-black/10 shrink-0" />
-
-        <!-- Astana Hub -->
-            <a href="https://astanahub.com" target="_blank" rel="noopener noreferrer" class="shrink-0 transition-opacity hover:opacity-70">
-              <img src="../assets/partners/astana-hub.webp" alt="Astana Hub" class="h-16 md:h-20 lg:h-20 w-auto object-contain" />
-            </a>
-
+        <!-- Единственный смелый момент: два экрана на плоскости, связь проигрывается один раз -->
+        <div class="mt-12 lg:col-span-8 lg:mt-0">
+          <div class="plane hero-plane">
+            <ScreenPlaceholder class="hero-phone" kind="phone" label="Экран пациента: ответ на ежедневный опрос" size="390 × 844, 2x" />
+            <span class="hero-link" aria-hidden="true" />
+            <ScreenPlaceholder class="hero-desktop" kind="desktop" label="Экран врача: очередь внимания" size="1440 × 900, 2x">
+              <span class="hero-row t-micro">Строка пациента в очереди</span>
+            </ScreenPlaceholder>
           </div>
         </div>
       </div>
     </div>
 
+    <!-- Партнёры -->
+    <div class="bg-tint">
+      <ul class="wrap grid grid-cols-2 gap-x-4 gap-y-1 py-6 sm:grid-cols-3 lg:grid-cols-5 lg:gap-x-6 lg:py-8">
+        <li v-for="p in partners" :key="p.href" :class="p.wide ? 'col-span-2 sm:col-span-1' : ''">
+          <a :href="p.href" target="_blank" rel="noopener noreferrer" class="flex min-h-[56px] items-center gap-3 rounded-[10px] transition-opacity duration-150 hover:opacity-70 active:opacity-50">
+            <img :src="p.img" :alt="p.wide ? p.name : ''" loading="lazy" class="w-auto shrink-0 object-contain" :class="p.wide ? 'h-12' : 'h-10'" />
+            <span v-if="!p.wide" class="t-micro max-w-[18ch] !font-semibold text-ink/64">{{ p.name }}</span>
+          </a>
+        </li>
+      </ul>
+    </div>
   </section>
 </template>
 
 <style scoped>
-.cursor {
-  animation: blink 1s step-end infinite;
+/* До 1024 px: сначала экран пациента, под ним экран врача */
+.hero-plane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 20px 0;
+  margin-bottom: 44px;
 }
-.partners-scroll {
-  overflow-x: auto;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+.hero-phone {
+  width: 54%;
+  max-width: 230px;
+  z-index: 2;
 }
-.partners-scroll::-webkit-scrollbar {
-  display: none;
+.hero-desktop {
+  width: 100%;
+  max-width: 560px;
+  margin-top: 36px;
+  margin-bottom: -44px;
 }
-.partners-track {
-  will-change: transform;
+.hero-link {
+  position: absolute;
+  left: 50%;
+  top: calc(28px + min(54%, 230px) * 844 / 390);
+  width: 2px;
+  height: 36px;
+  background: #1b59f8;
+  transform-origin: top;
+  animation: link-grow 500ms 200ms ease-out both;
 }
-@media (max-width: 1023px) {
-  .partners-track {
-    animation: partners-marquee 22s linear infinite;
+.hero-row {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 14%;
+  display: flex;
+  align-items: center;
+  height: 15%;
+  min-height: 34px;
+  padding-inline: 14px;
+  border-radius: 8px;
+  background: #1b59f8;
+  color: #fff;
+  animation: row-in 500ms 700ms ease-out both;
+}
+@media (min-width: 1024px) {
+  .hero-plane {
+    display: block;
+    padding: 0 48px 64px 132px;
+    margin: 40px 0 0;
+  }
+  .hero-desktop {
+    max-width: none;
+    margin: 0;
+    top: -40px;
+  }
+  .hero-phone {
+    position: absolute;
+    left: -36px;
+    bottom: -40px;
+    width: 190px;
+  }
+  .hero-link {
+    left: 154px;
+    top: 80px;
+    width: 30px;
+    height: 2px;
+    transform-origin: left;
   }
 }
-@keyframes partners-marquee {
-  0% { transform: translate3d(0, 0, 0); }
-  100% { transform: translate3d(-50%, 0, 0); }
+@keyframes link-grow {
+  from {
+    transform: scale(0);
+  }
 }
-@keyframes blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
 }
 </style>

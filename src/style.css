@@ -6,10 +6,11 @@
 :root {
   /* Характер типографики. Значения по умолчанию, образец стиля их переопределяет */
   --h-weight: 700;
-  --h-track: -0.025em;
-  --h-leading: 1.06;
-  --display-size: clamp(2rem, 1.2rem + 3.6vw, 3.5rem);
-  --btn-radius: 999px;
+  --h-track: -0.045em;
+  --h-leading: 0.98;
+  --display-size: clamp(2.5rem, 0.9rem + 6.2vw, 6rem);
+  --btn-radius: 12px;
+  --header-h: 64px;
 }
 
 @layer base {
@@ -26,6 +27,17 @@
 
   body {
     @apply bg-white text-ink font-sans antialiased;
+  }
+
+  @media (min-width: 1024px) {
+    :root {
+      --header-h: 72px;
+    }
+  }
+
+  /* Якоря не прячутся под фиксированной шапкой */
+  [id] {
+    scroll-margin-top: calc(var(--header-h) + 16px);
   }
 
   /* Общий фокус с клавиатуры: двойное кольцо, видно и на белом, и на синем, и на тёмном */

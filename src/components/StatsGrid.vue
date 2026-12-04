@@ -1,104 +1,55 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { computed } from 'vue'
 import { useAppStore } from '../stores/appStore'
 
 const store = useAppStore()
-const containerRef = ref<HTMLElement | null>(null)
-const hasAnimated = ref(false)
 
-const stats = ref([
-  { id: 1, end: 92, suffix: '%', current: 0, decimals: 0 },
-  { id: 2, end: 3.4, suffix: 'x', current: 0, decimals: 1 },
-  { id: 3, end: 48, suffix: '%', current: 0, decimals: 0 },
-  { id: 4, end: 24, end2: 7, separator: '/', current: 0, current2: 0, decimals: 0 }
+const stats = computed(() => [
+  { n: '92%', t: store.t.stats.item1 },
+  { n: '3.4x', t: store.t.stats.item2 },
+  { n: '48%', t: store.t.stats.item3 },
+  { n: '24/7', t: store.t.stats.item4 },
 ])
-
-function animate() {
-  const duration = 1800
-  const startTime = performance.now()
-  
-  function update(now: number) {
-    const elapsed = now - startTime
-    const progress = Math.min(elapsed / duration, 1)
-    const easeProgress = progress * (2 - progress) // easeOutQuad
-    
-    stats.value.forEach(stat => {
-      stat.current = stat.end * easeProgress
-      if ('end2' in stat && stat.current2 !== undefined) {
-        stat.current2 = stat.end2 * easeProgress
-      }
-    })
-    
-    if (progress < 1) {
-      requestAnimationFrame(update)
-    } else {
-      stats.value.forEach(stat => {
-        stat.current = stat.end
-        if ('end2' in stat) {
-          stat.current2 = stat.end2
-        }
-      })
-    }
-  }
-  
-  requestAnimationFrame(update)
-}
-
-function getStatLabel(id: number) {
-  if (id === 1) return store.t.stats.item1
-  if (id === 2) return store.t.stats.item2
-  if (id === 3) return store.t.stats.item3
-  return store.t.stats.item4
-}
-
-onMounted(() => {
-  const observer = new IntersectionObserver((entries) => {
-    const entry = entries[0]
-    if (entry.isIntersecting && !hasAnimated.value) {
-      hasAnimated.value = true
-      animate()
-      observer.disconnect()
-    }
-  }, {
-    threshold: 0.15
-  })
-  
-  if (containerRef.value) {
-    observer.observe(containerRef.value)
-  }
-})
+// Описание вида «…: данные → риск → очередь внимания → действие → результат.»
+// Часть после двоеточия - настоящая последовательность, выводим её шагами
+const parts = computed(() => store.t.stats.description.split(':'))
+const intro = computed(() => parts.value[0])
+const chain = computed(() => (parts.value[1] ?? '').replace(/\.\s*$/, '').split('→').map((s) => s.trim()).filter(Boolean))
 </script>
 
 <template>
-  <section id="scenarios" ref="containerRef" class="scroll-mt-[70px] relative overflow-hidden bg-gradient-to-br from-primary to-[#3b74ff]">
-    <div class="relative z-10 max-w-[1200px] mx-auto px-5 py-20 md:py-32">
-      <h2 class="text-3xl md:text-5xl font-bold text-center text-white mb-4">
-        {{ store.t.stats.title }}
-      </h2>
-      <p class="text-center text-white/70 max-w-2xl mx-auto mb-16">
-        {{ store.t.stats.description }}
-      </p>
-
-      <!-- Сетка карточек -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
-        <div
-          v-for="stat in stats"
-          :key="stat.id"
-          class="p-10 rounded-3xl bg-white/15 border border-white/20 transition-all duration-500 ease-out hover:-translate-y-2 hover:bg-white/25"
-        >
-          <p class="text-white text-4xl md:text-5xl font-bold mb-2">
-            <template v-if="'separator' in stat">
-              {{ Math.floor(stat.current) }}{{ stat.separator }}{{ Math.floor(stat.current2 ?? 0) }}
-            </template>
-            <template v-else>
-              {{ stat.current.toFixed(stat.decimals) }}{{ stat.suffix }}
-            </template>
-          </p>
-          <p class="text-white/70 text-sm md:text-base font-medium">
-            {{ getStatLabel(stat.id) }}
-          </p>
-        </div>
+  <section id="scenarios" class="wrap section">
+    <div class="lg:grid lg:grid-cols-12 lg:gap-x-6">
+      <div class="lg:col-span-4">
+        <h2 class="t-h2">{{ store.t.stats.title }}</h2>
+        <p class="t-body t-muted mt-4">{{ intro }}</p>
+        <ol v-if="chain.length" class="mt-8 border-t border-ink/10">
+          <li v-for="(c, i) in chain" :key="c" class="flex items-baseline gap-4 border-b border-ink/10 py-3">
+            <span class="nums t-small w-5 text-ink/64">{{ i + 1 }}</span>
+            <span class="text-[1.0625rem] font-semibold">{{ c }}</span>
+          </li>
+        </ol>
       </div>
+      <dl class="mt-12 lg:col-span-7 lg:col-start-6 lg:mt-0">
+        <div
+          v-for="s in stats"
+          :key="s.n"
+          class="grid grid-cols-1 items-baseline gap-x-8 border-t border-ink/10 py-6 last:border-b sm:grid-cols-[minmax(0,5.5fr)_minmax(0,4.5fr)] lg:py-8"
+        >
+          <dt class="num nums">{{ s.n }}</dt>
+          <dd class="t-body t-muted mt-2 sm:mt-0">{{ s.t }}</dd>
+        </div>
+      </dl>
     </div>
   </section>
 </template>
+
+<style scoped>
+/* Числа как типографический элемент */
+.num {
+  font-size: clamp(4.25rem, 2rem + 9vw, 9.5rem);
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  line-height: 0.86;
+}
+</style>

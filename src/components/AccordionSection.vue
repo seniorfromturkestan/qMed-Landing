@@ -1,76 +1,62 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useAppStore } from '../stores/appStore'
 
 const store = useAppStore()
-
 const items = computed(() => store.t.faq.items)
 
-// Открытый пункт (по умолчанию — первый). null — если ни один не открыт.
+// Открытый пункт (по умолчанию первый)
 const activeId = ref<number | null>(1)
-
 function toggle(id: number) {
   activeId.value = activeId.value === id ? null : id
 }
 </script>
 
 <template>
-  <section id="faq" class="bg-gradient-to-br from-primary to-[#3b74ff]">
-    <div class="max-w-[1000px] mx-auto py-20 px-5">
-      <h2 class="text-3xl md:text-5xl font-bold text-center text-white mb-12">
-        {{ store.t.faq.title }}
-      </h2>
+  <section id="faq" class="wrap section">
+    <div class="lg:grid lg:grid-cols-12 lg:gap-x-6">
+      <h2 class="t-h2 lg:col-span-4">{{ store.t.faq.title }}</h2>
 
-      <!-- Пункты аккордеона -->
-      <div
-        v-for="item in items"
-        :key="item.id"
-        class="bg-white/15 rounded-2xl border border-white/20 mb-4 overflow-hidden"
-      >
-        <!-- Шапка -->
-        <button
-          type="button"
-          class="w-full p-6 flex justify-between items-center gap-4 text-left text-white"
-          @click="toggle(item.id)"
-        >
-          <h3 class="text-lg md:text-xl font-medium">{{ item.title }}</h3>
-
-          <!-- Иконка: плюс -> крестик -->
-          <span
-            class="shrink-0 flex items-center justify-center w-10 h-10 rounded-full transition-all duration-300"
-            :class="
-              activeId === item.id
-                ? 'bg-white rotate-45 shadow-md'
-                : 'bg-white/20 hover:bg-white/30'
-            "
-          >
-            <svg
-              class="w-5 h-5 transition-colors duration-300"
-              :class="activeId === item.id ? 'stroke-primary text-primary' : 'stroke-white text-white'"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.5"
-              stroke-linecap="round"
+      <div class="mt-8 border-t border-ink/10 lg:col-span-7 lg:col-start-6 lg:mt-0">
+        <div v-for="item in items" :key="item.id" class="border-b border-ink/10">
+          <h3>
+            <button
+              :id="`faq-q-${item.id}`"
+              type="button"
+              class="faq-q flex min-h-[72px] w-full items-center justify-between gap-6 py-4 text-left"
+              :aria-expanded="activeId === item.id"
+              :aria-controls="`faq-a-${item.id}`"
+              @click="toggle(item.id)"
             >
-              <line x1="12" y1="5" x2="12" y2="19" />
-              <line x1="5" y1="12" x2="19" y2="12" />
-            </svg>
-          </span>
-        </button>
-
-        <!-- Анимация высоты через CSS Grid -->
-        <div
-          class="grid transition-[grid-template-rows] duration-300 ease-in-out"
-          :style="{ gridTemplateRows: activeId === item.id ? '1fr' : '0fr' }"
-        >
-          <div class="overflow-hidden">
-            <p class="p-6 pt-0 text-white/70 leading-relaxed">
-              {{ item.content }}
-            </p>
+              <span class="t-h3">{{ item.title }}</span>
+              <svg class="h-6 w-6 shrink-0 transition-transform duration-200" :class="activeId === item.id ? 'rotate-45' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+            </button>
+          </h3>
+          <div
+            :id="`faq-a-${item.id}`"
+            role="region"
+            :aria-labelledby="`faq-q-${item.id}`"
+            class="grid transition-[grid-template-rows] duration-200 ease-out"
+            :style="{ gridTemplateRows: activeId === item.id ? '1fr' : '0fr' }"
+          >
+            <div class="overflow-hidden" :class="activeId === item.id ? '' : 'invisible'">
+              <p class="t-body t-muted pb-6">{{ item.content }}</p>
+            </div>
           </div>
         </div>
       </div>
     </div>
   </section>
 </template>
+
+<style scoped>
+.faq-q {
+  transition: color 160ms ease;
+}
+.faq-q:hover {
+  color: #1b59f8;
+}
+.faq-q:active {
+  color: #0b2d8a;
+}
+</style>

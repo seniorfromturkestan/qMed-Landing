@@ -1,124 +1,57 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useAppStore } from '../stores/appStore'
+import BaseDialog from './BaseDialog.vue'
+import cover from '../assets/promo-cover.webp'
 
 const store = useAppStore()
-const isModalOpen = ref(false)
-
-function openModal() {
-  isModalOpen.value = true
-}
-
-function closeModal() {
-  isModalOpen.value = false
-}
+const open = ref(false)
 </script>
 
 <template>
-  <section class="relative overflow-hidden bg-white">
-    <!-- Контейнер-карта с видео -->
-    <div
-      v-reveal
-      class="reveal relative mx-auto h-[400px] md:h-[600px] overflow-hidden bg-black cursor-pointer group"
-      @click="openModal"
-    >
-      <!-- Обложка. Плеер YouTube подключается только после нажатия -->
-      <img
-        src="../assets/promo-cover.webp"
-        :alt="store.t.promo.title"
-        width="1280"
-        height="720"
-        class="absolute inset-0 w-full h-full object-cover z-0"
-        loading="lazy"
-      />
-
-      <!-- Градиентный оверлей -->
-      <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent z-10 transition-opacity duration-300 group-hover:opacity-90" />
-
-      <!-- Контент внизу -->
-      <div class="absolute bottom-0 left-0 w-full p-8 md:p-12 z-20">
-        <div class="flex justify-between items-end gap-6">
-          <h2 class="text-white text-2xl md:text-4xl font-bold max-w-[60%] leading-tight">
-            {{ store.t.promo.title }}
-          </h2>
-
-          <!-- Стеклянная премиальная кнопка Play -->
-          <button
-            type="button"
-            class="shrink-0 relative w-16 h-16 md:w-20 md:h-20 flex items-center justify-center rounded-full cursor-pointer transition-all duration-300"
-            :aria-label="store.t.promo.watchButton"
-            @click.stop="openModal"
-          >
-
-            <!-- Внешнее стеклянное кольцо -->
-            <div class="absolute inset-0 bg-white/15 backdrop-blur-md border border-white/25 rounded-full scale-100 group-hover:scale-110 group-hover:bg-white/25 transition-all duration-500 ease-out shadow-[0_0_30px_rgba(255,255,255,0.15)]" />
-            
-            <!-- Внутренний сплошной круг с иконкой -->
-            <div class="relative w-12 h-12 md:w-14 md:h-14 bg-white rounded-full flex items-center justify-center shadow-lg transform group-hover:scale-105 transition-all duration-300">
-              <svg
-                class="w-5 h-5 md:w-6 md:h-6 text-primary transition-transform duration-300 group-hover:scale-110"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-              >
-                <path d="M8 5v14l11-7z" />
-              </svg>
-            </div>
-          </button>
-        </div>
-      </div>
+  <section class="wrap pb-[clamp(56px,8vw,96px)]">
+    <div class="grid-12 items-end gap-y-6">
+      <h2 class="t-h2 col-span-4 md:col-span-3">{{ store.t.promo.title }}</h2>
+      <!-- Обложка-кнопка. Плеер YouTube подключается только после нажатия -->
+      <button
+        type="button"
+        class="promo plane group relative col-span-4 block aspect-video overflow-hidden md:col-span-9"
+        :aria-label="store.t.promo.watchButton"
+        @click="open = true"
+      >
+        <img :src="cover" alt="" width="1280" height="720" loading="lazy" class="h-full w-full object-cover" />
+        <span class="promo-play absolute bottom-5 left-5 flex h-16 w-16 items-center justify-center rounded-full bg-primary text-white md:bottom-8 md:left-8 md:h-20 md:w-20">
+          <svg class="ml-1 h-6 w-6 md:h-7 md:w-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+        </span>
+      </button>
     </div>
 
-    <!-- Модальное окно с YouTube видео -->
-    <Transition name="fade">
-      <div
-        v-if="isModalOpen"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
-        @click.self="closeModal"
-      >
-        <div class="relative w-full max-w-4xl aspect-video bg-black rounded-2xl overflow-hidden shadow-2xl">
-          <!-- Кнопка закрытия -->
-          <button
-            class="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-black/50 text-white hover:bg-black flex items-center justify-center transition"
-            :aria-label="store.t.a11y.close"
-            @click="closeModal"
-          >
-            <svg
-              class="w-6 h-6"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-            >
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-          </button>
-
-          <!-- YouTube Iframe -->
-          <iframe
-            v-if="isModalOpen"
-            class="w-full h-full"
-            src="https://www.youtube.com/embed/54FANsK6Lww?autoplay=1"
-            title="qMed AI Video"
-            frameborder="0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowfullscreen
-          ></iframe>
-        </div>
+    <BaseDialog :open="open" :label="store.t.promo.title" @close="open = false">
+      <div class="relative w-[min(100vw,1100px)] bg-ink sm:overflow-hidden sm:rounded-card">
+        <iframe
+          class="aspect-video w-full"
+          src="https://www.youtube-nocookie.com/embed/54FANsK6Lww?autoplay=1&rel=0"
+          :title="store.t.promo.title"
+          allow="autoplay; encrypted-media; picture-in-picture; web-share"
+          allowfullscreen
+        />
+        <button type="button" class="btn btn-inverse absolute right-3 top-3 !min-h-[44px] !px-4" :aria-label="store.t.a11y.close" @click="open = false">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18" /><line x1="18" y1="6" x2="6" y2="18" /></svg>
+        </button>
       </div>
-    </Transition>
+    </BaseDialog>
   </section>
 </template>
 
 <style scoped>
-/* Анимация появления модального окна */
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.3s ease;
+.promo-play {
+  transition: background-color 160ms ease, transform 160ms ease;
 }
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
+.promo:hover .promo-play {
+  background-color: #0b2d8a;
+}
+.promo:active .promo-play {
+  background-color: #05070f;
+  transform: scale(0.96);
 }
 </style>
