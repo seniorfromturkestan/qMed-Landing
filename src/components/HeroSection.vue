@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useAppStore } from '../stores/appStore'
 import SiteLink from './SiteLink.vue'
 import CountUp from './CountUp.vue'
+import HeroFlow from './HeroFlow.vue'
 import minzdrav from '../assets/partners/minzdrav.webp'
 import cardio from '../assets/partners/cardio-ass.webp'
 import rphc from '../assets/partners/rphc.webp'
@@ -24,6 +25,10 @@ const patients = computed(() => (store.lang === 'EN' ? '10,000' : '10\u00a0000')
 
 // Пятна плывут, только пока первый экран виден и вкладка активна
 const top = ref<HTMLElement | null>(null)
+// Прямоугольник текста: под ним живой фон высветлен
+const textBox = ref<HTMLElement | null>(null)
+// Живой фон (WebGL) запустился: CSS-пятна не нужны
+const flowOn = ref(false)
 const onScreen = ref(true)
 const tabVisible = ref(true)
 let io: IntersectionObserver | undefined
@@ -50,13 +55,15 @@ function scrollToApp() {
   <section class="hero flex flex-col bg-white">
     <div ref="top" class="relative isolate flex flex-1 flex-col overflow-hidden" :class="{ 'blobs-paused': !onScreen || !tabVisible }">
       <!-- Мягкие пятна из цветов логотипа по углам; медленно плывут (только transform), центр с текстом свободен -->
-      <div class="blobs" aria-hidden="true">
+      <HeroFlow :text-el="textBox" @ready="flowOn = $event" />
+      <div v-if="!flowOn" class="blobs" aria-hidden="true">
         <span class="blob b1" />
         <span class="blob b2" />
         <span class="blob b3" />
         <span class="blob b4" />
       </div>
     <div class="wrap flex flex-1 flex-col items-center justify-center py-[clamp(40px,6vh,72px)] text-center">
+      <div ref="textBox" class="flex w-full flex-col items-center">
       <!-- При загрузке: заголовок, затем описание, кнопки и строка доверия с шагом 100 мс -->
       <h1 v-reveal class="hero-title">{{ store.t.hero.subtitle }}</h1>
       <p v-reveal="100" class="t-lead hero-lead mx-auto mt-5 max-w-[54ch] [text-wrap:pretty] lg:mt-6">{{ store.t.hero.description }}</p>
@@ -77,6 +84,7 @@ function scrollToApp() {
           <SiteLink to="/#recommendations" class="link t-small inline-flex min-h-[44px] items-center">{{ store.t.recommendations.heroLink }}</SiteLink>
         </li>
       </ul>
+      </div>
     </div>
     </div>
 
