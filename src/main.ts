@@ -11,7 +11,4 @@ app.use(createPinia())
 app.use(router)
 app.use(createHead())
 
-// v-reveal больше ничего не делает: блоки не появляются сами. Атрибут уходит из шаблонов по мере редизайна
-app.directive('reveal', {})
-
 app.mount('#app')

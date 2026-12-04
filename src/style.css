@@ -21,6 +21,8 @@
   }
 
   html {
+    /* Фокус с клавиатуры и якоря не уезжают под фиксированную шапку */
+    scroll-padding-top: calc(var(--header-h) + 16px);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -199,15 +201,6 @@
 }
 .scrollbar-none::-webkit-scrollbar {
   display: none;
-}
-
-/* ── Старая кнопка: живёт, пока секции не переведены на .btn (этапы 3–7) ── */
-.btn-glow {
-  background-color: #1b59f8;
-  transition: background-color 160ms ease;
-}
-.btn-glow:hover {
-  background-color: #0b2d8a;
 }
 
 /* Ничего не движется само; переходы по действию гасим, если человек просил */

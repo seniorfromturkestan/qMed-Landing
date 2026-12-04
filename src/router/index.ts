@@ -42,7 +42,6 @@ const routes = [
   },
   ...certificateRoutes,
   // Временная страница образца стиля (удаляется на этапе 8)
-  { path: '/style-sample', name: 'style-sample', component: () => import('../views/StyleSampleView.vue'), meta: { hideLayout: true } },
   // Неизвестный адрес
   { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('../views/NotFoundView.vue') },
 ]

@@ -91,6 +91,9 @@ const legalLinks = computed(() => {
 .foot-link {
   @apply flex min-h-[44px] items-center text-[15px] text-white/64 lg:min-h-[36px];
   transition: color 160ms ease;
+  /* «конфиденциальности» шире колонки на 360 px: переносим по слогам */
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 .foot-link:hover {
   @apply text-white;
