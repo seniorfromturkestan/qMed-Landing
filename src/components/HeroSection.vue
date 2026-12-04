@@ -30,6 +30,10 @@ function scrollToApp() {
 <template>
   <!-- Первый экран по центру; вместе с партнёрами помещается в окно 1280 × 800 -->
   <section class="hero flex flex-col bg-white">
+    <div class="relative isolate flex flex-1 flex-col overflow-hidden">
+      <!-- Крупные плоскости из синего логотипа по краям, под текст не заходят. Ничего не движется -->
+      <span class="shape shape-blue" aria-hidden="true" />
+      <span class="shape shape-pale" aria-hidden="true" />
     <div class="wrap flex flex-1 flex-col items-center justify-center py-[clamp(40px,6vh,72px)] text-center">
       <h1 class="hero-title">{{ store.t.hero.subtitle }}</h1>
       <p class="t-lead t-muted mx-auto mt-5 max-w-[54ch] [text-wrap:pretty] lg:mt-6">{{ store.t.hero.description }}</p>
@@ -51,9 +55,10 @@ function scrollToApp() {
         </li>
       </ul>
     </div>
+    </div>
 
     <!-- Партнёры: сразу под строкой доверия -->
-    <div class="border-y border-ink/10 bg-tint">
+    <div class="border-y border-ink/10 bg-white">
       <ul class="wrap grid grid-cols-2 gap-x-4 py-4 sm:grid-cols-3 lg:flex lg:items-center lg:justify-between lg:gap-x-8 lg:py-5">
         <li v-for="p in partners" :key="p.href" :class="p.wide ? 'col-span-2 sm:col-span-1' : ''">
           <a :href="p.href" target="_blank" rel="noopener noreferrer" class="partner flex min-h-[56px] items-center gap-3 rounded-[10px]">
@@ -67,6 +72,42 @@ function scrollToApp() {
 </template>
 
 <style scoped>
+/* Синий круг заходит из правого верхнего угла, бледный - из левого нижнего */
+.shape {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.shape-blue {
+  --d: clamp(200px, 30vw, 440px);
+  width: var(--d);
+  height: var(--d);
+  right: calc(-0.5 * var(--d));
+  top: -8%;
+  background: #1466f5;
+}
+.shape-pale {
+  --d: clamp(160px, 22vw, 320px);
+  width: var(--d);
+  height: var(--d);
+  left: calc(-0.45 * var(--d));
+  bottom: -14%;
+  background: #eef3ff;
+}
+/* На телефоне только уголки, чтобы не попасть под заголовок */
+@media (max-width: 767px) {
+  .shape-blue {
+    --d: 140px;
+    right: -80px;
+    top: -60px;
+  }
+  .shape-pale {
+    --d: 120px;
+    left: -70px;
+    bottom: -50px;
+  }
+}
 /* От 1024 px: окно минус шапка. Уже - по содержимому, иначе на планшете пустота */
 @media (min-width: 1024px) {
   .hero {

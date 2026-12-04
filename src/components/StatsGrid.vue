@@ -23,18 +23,19 @@ const chain = computed(() => (parts.value[1] ?? '').replace(/\.\s*$/, '').split(
       <div class="lg:col-span-5">
         <h2 class="t-h2">{{ store.t.stats.title }}</h2>
         <p class="t-body t-muted mt-4">{{ intro }}</p>
-        <ol v-if="chain.length" class="mt-8 border-t border-ink/10">
-          <li v-for="(c, i) in chain" :key="c" class="flex items-baseline gap-4 border-b border-ink/10 py-3">
-            <span class="nums t-small w-5 text-ink/64">{{ i + 1 }}</span>
+        <!-- Шаги: синие кружки с номерами, линия между ними -->
+        <ol v-if="chain.length" class="mt-8">
+          <li v-for="(c, i) in chain" :key="c" class="step">
+            <span class="dot nums" aria-hidden="true">{{ i + 1 }}</span>
             <span class="text-[1.0625rem] font-semibold">{{ c }}</span>
           </li>
         </ol>
       </div>
-      <!-- Четыре числа сеткой 2 × 2 -->
-      <dl class="mt-12 grid grid-cols-1 gap-x-6 sm:grid-cols-2 lg:col-span-6 lg:col-start-7 lg:mt-0">
-        <div v-for="s in stats" :key="s.n" class="border-t border-ink/10 pb-8 pt-6 sm:pb-10">
+      <!-- Четыре числа плитками 2 × 2: первая синяя, остальные бледно-голубые -->
+      <dl class="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:col-span-7 lg:mt-0">
+        <div v-for="(s, i) in stats" :key="s.n" class="tile" :class="{ 'tile-blue': i === 0 }">
           <dt class="num nums">{{ s.n }}</dt>
-          <dd class="t-body t-muted mt-3">{{ s.t }}</dd>
+          <dd class="t-body tile-text mt-3">{{ s.t }}</dd>
         </div>
       </dl>
     </div>
@@ -42,11 +43,61 @@ const chain = computed(() => (parts.value[1] ?? '').replace(/\.\s*$/, '').split(
 </template>
 
 <style scoped>
+.step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 0;
+}
+.step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 17px;
+  top: 44px;
+  bottom: -8px;
+  width: 2px;
+  background: #c9d9ff;
+}
+.dot {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #1466f5;
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+.tile {
+  padding: 24px;
+  border-radius: 20px;
+  background: #eef3ff;
+}
+@media (min-width: 1024px) {
+  .tile {
+    padding: 28px;
+  }
+}
 /* Числа: 64 px на телефоне, 80 px на десктопе */
 .num {
   font-size: clamp(4rem, 3.2rem + 1.6vw, 5rem);
   font-weight: 700;
   letter-spacing: -0.05em;
   line-height: 0.95;
+  color: #1b59f8;
+}
+.tile-text {
+  color: rgba(5, 7, 15, 0.7);
+}
+.tile-blue {
+  background: #1466f5;
+}
+.tile-blue .num,
+.tile-blue .tile-text {
+  color: #fff;
 }
 </style>

@@ -88,22 +88,22 @@ onUnmounted(unlock)
 
       <!-- «1 + 3»: слева три письма строками, справа письмо с измеримым результатом -->
       <div class="mt-10 lg:mt-14 lg:grid lg:grid-cols-12 lg:gap-x-6">
-        <article v-if="lead" class="plane p-6 sm:p-10 lg:order-2 lg:col-span-7">
+        <article v-if="lead" class="lead-letter p-6 sm:p-10 lg:order-2 lg:col-span-7">
           <p v-if="lead.l.fact" class="t-h3 nums">{{ lead.l.fact }}</p>
           <blockquote class="quote mt-4">{{ lead.l.quote }}</blockquote>
-          <p v-if="lead.l.translated" class="t-small t-muted mt-2">{{ t.translated }}</p>
+          <p v-if="lead.l.translated" class="t-small mt-2">{{ t.translated }}</p>
           <div class="mt-8 flex items-end gap-5">
-            <img :src="lead.l.versions[0].thumb" alt="" width="480" height="660" loading="lazy" class="w-[96px] shrink-0 rounded-[4px] border border-ink/10" />
+            <img :src="lead.l.versions[0].thumb" alt="" width="480" height="660" loading="lazy" class="w-[96px] shrink-0 rounded-[4px] bg-white" />
             <div class="min-w-0">
               <h3 class="font-semibold leading-snug">{{ lead.l.org }}</h3>
-              <p class="t-small t-muted nums mt-1">{{ lead.l.position }} {{ lead.l.signer }}, {{ lead.l.date }}</p>
+              <p class="t-small nums mt-1">{{ lead.l.position }} {{ lead.l.signer }}, {{ lead.l.date }}</p>
               <button type="button" aria-haspopup="dialog" :aria-label="`${t.read}: ${lead.l.org}`" class="link t-small mt-1 inline-flex min-h-[44px] items-center" @click="open(lead.i, $event)">{{ t.read }}</button>
             </div>
           </div>
         </article>
 
-        <ul class="mt-6 lg:order-1 lg:col-span-5 lg:mt-0 lg:pr-6">
-          <li v-for="r in rest" :key="r.l.id" class="flex gap-4 border-t border-ink/10 py-5 last:border-b">
+        <ul class="mt-4 flex flex-col gap-3 lg:order-1 lg:col-span-5 lg:mt-0 lg:pr-2">
+          <li v-for="r in rest" :key="r.l.id" class="flex gap-4 rounded-card border border-ink/10 bg-white p-4">
             <img :src="r.l.versions[0].thumb" alt="" width="480" height="660" loading="lazy" class="h-[76px] w-[55px] shrink-0 rounded-[3px] border border-ink/10 object-cover object-top" />
             <div class="min-w-0">
               <h3 class="font-semibold leading-snug">{{ r.l.org }}</h3>
@@ -181,6 +181,26 @@ onUnmounted(unlock)
 </template>
 
 <style scoped>
+/* Главное письмо: сплошной синий логотипа, весь текст белый (4,9 : 1) */
+.lead-letter {
+  border-radius: 28px;
+  background: #1466f5;
+  color: #fff;
+}
+.lead-letter .link {
+  color: #fff;
+  text-decoration-color: rgba(255, 255, 255, 0.6);
+}
+.lead-letter .link:hover {
+  text-decoration-color: #fff;
+}
+.lead-letter .link:active {
+  color: #eef3ff;
+}
+.lead-letter :focus-visible {
+  outline-color: #fff;
+  box-shadow: 0 0 0 4px #1466f5;
+}
 .quote {
   font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
   font-weight: 600;

@@ -18,20 +18,29 @@ const items = computed(() =>
   <!-- 4 в ряд на десктопе, 2 на планшете, 1 на телефоне. Вся карточка - ссылка -->
   <ul class="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
     <li v-for="item in items" :key="item.id">
-      <a :href="item.href" target="_blank" rel="noopener noreferrer" class="press-card block h-full rounded-card">
-        <span class="block aspect-[16/10] overflow-hidden rounded-card bg-ink/[0.06]">
+      <a :href="item.href" target="_blank" rel="noopener noreferrer" class="press-card block h-full rounded-[20px] bg-white p-3">
+        <span class="block aspect-[16/10] overflow-hidden rounded-[14px] bg-pale">
           <img :src="item.image" alt="" width="480" height="300" loading="lazy" class="press-img h-full w-full object-cover" />
         </span>
-        <span class="t-small t-muted mt-4 block">{{ item.source }}</span>
-        <span class="press-title mt-1 block">{{ item.title }}</span>
+        <span class="block px-2 pb-3 pt-4">
+          <span class="t-small t-muted block">{{ item.source }}</span>
+          <span class="press-title mt-1 block">{{ item.title }}</span>
+        </span>
       </a>
     </li>
   </ul>
 </template>
 
 <style scoped>
+.press-card {
+  border: 1px solid transparent;
+  transition: border-color 160ms ease;
+}
+.press-card:hover {
+  border-color: #1b59f8;
+}
 .press-card:focus-visible {
-  outline-offset: 6px;
+  outline-offset: 4px;
 }
 .press-img {
   transition: transform 200ms ease;

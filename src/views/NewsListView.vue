@@ -90,6 +90,8 @@ const moreSkeletons = computed(() => (loadingMore.value ? Math.min(MORE_STEP, to
 </script>
 
 <template>
+  <!-- Список новостей на светлой полосе, карточки белые; СМИ продолжают полосу -->
+  <div class="bg-tint">
   <section class="wrap section !pt-[clamp(32px,5vw,64px)]">
     <nav class="t-small flex items-center gap-1 text-ink/64" aria-label="breadcrumb">
       <RouterLink to="/" class="crumb">{{ store.t.blog.home }}</RouterLink>
@@ -136,9 +138,10 @@ const moreSkeletons = computed(() => (loadingMore.value ? Math.min(MORE_STEP, to
       <p v-if="!items.length" class="t-lead t-muted mt-16">{{ store.t.blog.empty }}</p>
     </template>
   </section>
+  </div>
 
   <!-- Публикации СМИ -->
-  <NewsSection class="pt-[clamp(56px,8vw,96px)]" />
+  <NewsSection />
 
   <ContactBanner />
 </template>

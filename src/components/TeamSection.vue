@@ -222,12 +222,14 @@ watch(() => store.lang, () => nextTick(placeStart))
           :aria-hidden="copy !== 1 ? 'true' : undefined"
           :inert="copy !== 1"
         >
-          <div class="aspect-[4/5] overflow-hidden rounded-card bg-tint">
+          <div class="aspect-[4/5] overflow-hidden rounded-[14px] bg-white">
             <img :src="p.photo" :alt="copy === 1 ? p.name : ''" width="480" height="600" loading="lazy" draggable="false" class="h-full w-full object-cover" />
           </div>
-          <h3 class="person-name mt-4">{{ p.name }}</h3>
-          <p class="t-small mt-1 font-semibold text-ink/64">{{ p.role }}</p>
-          <p v-if="p.bio" class="t-small t-muted mt-2">{{ p.bio }}</p>
+          <div class="px-2 pb-2 pt-4">
+            <h3 class="person-name">{{ p.name }}</h3>
+            <p class="t-small mt-1 font-semibold text-ink/70">{{ p.role }}</p>
+            <p v-if="p.bio" class="t-small mt-2 text-ink/70">{{ p.bio }}</p>
+          </div>
         </li>
       </template>
     </ul>
@@ -245,8 +247,12 @@ watch(() => store.lang, () => nextTick(placeStart))
 .ribbon:focus-visible {
   outline-offset: -2px;
 }
+/* Карточка: портрет на бледно-голубой подложке */
 .person {
   flex: 0 0 min(72vw, 260px);
+  padding: 8px;
+  border-radius: 20px;
+  background: #eef3ff;
   user-select: none;
 }
 @media (min-width: 1024px) {

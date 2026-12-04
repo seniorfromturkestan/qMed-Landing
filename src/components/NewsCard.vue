@@ -25,14 +25,14 @@ const cover = computed(() => (broken.value ? null : props.item.cover_image_url))
 <template>
   <RouterLink
     :to="{ name: 'news-article', params: { slug: item.slug } }"
-    class="news-card block rounded-card"
+    class="news-card block h-full rounded-[20px] bg-white p-3"
     :class="featured ? 'md:grid md:grid-cols-12 md:items-center md:gap-x-6' : ''"
   >
     <!-- Обложка: одна пропорция 3:2 на всех карточках -->
-    <span class="block aspect-[3/2] overflow-hidden rounded-card bg-ink/[0.06]" :class="featured ? 'md:col-span-7' : ''">
+    <span class="block aspect-[3/2] overflow-hidden rounded-[14px] bg-pale" :class="featured ? 'md:col-span-7' : ''">
       <img v-if="cover" :src="cover" :alt="item.title" loading="lazy" class="news-img h-full w-full object-cover" @error="broken = true" />
     </span>
-    <span class="block" :class="featured ? 'mt-5 md:col-span-5 md:mt-0' : 'mt-4'">
+    <span class="block" :class="featured ? 'px-2 pb-3 pt-5 md:col-span-5 md:py-4 md:pr-6' : 'px-2 pb-3 pt-4'">
       <time :datetime="item.published_at" class="t-small t-muted nums">{{ date }}</time>
       <component :is="featured ? 'h2' : 'h3'" class="news-title mt-2" :class="featured ? 'news-title-lg' : ''">{{ item.title }}</component>
       <span class="t-small t-muted mt-2 block" :class="featured ? 'line-clamp-4' : 'line-clamp-3'">{{ item.excerpt }}</span>
@@ -54,8 +54,15 @@ const cover = computed(() => (broken.value ? null : props.item.cover_image_url))
   letter-spacing: -0.035em;
   line-height: 1.12;
 }
+.news-card {
+  border: 1px solid transparent;
+  transition: border-color 160ms ease;
+}
+.news-card:hover {
+  border-color: #1b59f8;
+}
 .news-card:focus-visible {
-  outline-offset: 6px;
+  outline-offset: 4px;
 }
 .news-img {
   transition: transform 200ms ease;
