@@ -135,6 +135,13 @@
   }
 }
 
+/* Последний ввод - мышь или касание: у ссылок, кнопок и прочих не-полей рамки нет (см. main.ts).
+   Поля ввода оставляем: там рамка показывает, куда печатать */
+html[data-input='pointer'] :focus-visible:not(input, textarea, select) {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
 @layer components {
   /* Контейнер: один на весь сайт */
   .wrap {
@@ -288,43 +295,12 @@
   display: none;
 }
 
-/* ── Появление при прокрутке (директива v-reveal) ──────────────────
- * До срабатывания блок прозрачен (только при js-reveal). Срабатывание ставит data-reveal="in":
- * снизу из размытия, 600 мс, замедление в конце. fill-mode backwards: после конца анимации
- * элемент живёт своими стилями, наведение и нажатие карточек ничем не перебиты */
+/* ── Появление при прокрутке (директива v-reveal, анимация на GSAP) ──
+ * До срабатывания блок прозрачен, и только при работающем скрипте (класс js-reveal).
+ * Срабатывание ставит data-reveal="in", дальше движение ведёт GSAP */
 .js-reveal [data-reveal=''],
 .js-reveal [data-reveal-group=''] > * {
   opacity: 0;
-}
-[data-reveal='in'],
-[data-reveal-group='in'] > * {
-  animation: reveal-in 600ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms) backwards;
-}
-/* Группа: по очереди с шагом 80 мс, не больше 6 шагов */
-[data-reveal-group='in'] > :nth-child(2) { --reveal-delay: 80ms; }
-[data-reveal-group='in'] > :nth-child(3) { --reveal-delay: 160ms; }
-[data-reveal-group='in'] > :nth-child(4) { --reveal-delay: 240ms; }
-[data-reveal-group='in'] > :nth-child(5) { --reveal-delay: 320ms; }
-[data-reveal-group='in'] > :nth-child(n + 6) { --reveal-delay: 400ms; }
-@keyframes reveal-in {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-    filter: blur(8px);
-  }
-}
-/* Телефон: без размытия, оно тормозит на слабых устройствах */
-@keyframes reveal-in-light {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-}
-@media (max-width: 767px) {
-  [data-reveal='in'],
-  [data-reveal-group='in'] > * {
-    animation-name: reveal-in-light;
-  }
 }
 
 /* Ничего не движется само; переходы по действию гасим, если человек просил */

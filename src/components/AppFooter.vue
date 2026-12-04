@@ -82,7 +82,7 @@ const legalLinks = computed(() => {
         </div>
       </div>
 
-      <p class="t-small nums mt-12 border-t border-white/10 pt-6 text-white/64">{{ store.t.footer.rights }}</p>
+      <p class="t-small nums mt-12 border-t border-white/10 pt-6 text-white/64">{{ store.t.footer.rights.replace('{year}', String(new Date().getFullYear())) }}</p>
     </div>
   </footer>
 </template>

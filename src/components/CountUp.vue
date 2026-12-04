@@ -4,9 +4,10 @@
  * Для диктора и в разметке всегда итоговое значение (скрытый текст), счёт - только видимый слой.
  * Ширина зафиксирована невидимой копией итогового значения: вокруг ничего не сдвигается.
  * Значение без чисел или с «/» (24/7) не считается. При prefers-reduced-motion - сразу итог.
+ * Счёт - GSAP, запуск - ScrollTrigger, когда 15% числа вошло в окно.
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { motionOff } from '../directives/reveal'
+import { gsap, ScrollTrigger, motionOff } from '../motion/gsap'
 
 const props = defineProps<{
   /** Итоговое значение как оно пишется: '92%', '3.4x', '10 000', '24/7' */
@@ -42,23 +43,24 @@ function format(n: number) {
 
 const shown = ref(parsed.value && !motionOff() ? format(0) : props.value)
 const el = ref<HTMLElement | null>(null)
-let raf = 0
-let timer: number | undefined
-let io: IntersectionObserver | undefined
+let st: ScrollTrigger | undefined
+let tween: gsap.core.Tween | undefined
 let done = false
 
 function run() {
   const p = parsed.value
   if (!p || done) return
   done = true
-  const start = performance.now()
-  const step = (now: number) => {
-    const t = Math.min(1, (now - start) / DURATION)
-    const eased = 1 - Math.pow(1 - t, 3)
-    shown.value = t < 1 ? format(p.target * eased) : props.value
-    if (t < 1) raf = requestAnimationFrame(step)
-  }
-  raf = requestAnimationFrame(step)
+  const state = { v: 0 }
+  // power2.out = 1 - (1 - t)^3, как раньше
+  tween = gsap.to(state, {
+    v: p.target,
+    duration: DURATION / 1000,
+    delay: (props.delay ?? 0) / 1000,
+    ease: 'power2.out',
+    onUpdate: () => (shown.value = format(state.v)),
+    onComplete: () => (shown.value = props.value),
+  })
 }
 
 onMounted(() => {
@@ -66,15 +68,8 @@ onMounted(() => {
     shown.value = props.value
     return
   }
-  io = new IntersectionObserver(
-    ([e]) => {
-      if (!e.isIntersecting) return
-      io?.disconnect()
-      timer = window.setTimeout(run, props.delay ?? 0)
-    },
-    { threshold: 0.15 },
-  )
-  io.observe(el.value)
+  st = ScrollTrigger.create({ trigger: el.value, start: '15% bottom', once: true, onEnter: run })
+  if (st.scroll() >= st.start) run()
 })
 // Смена языка меняет запись числа: показываем итог без повторного счёта
 watch(
@@ -85,9 +80,8 @@ watch(
   },
 )
 onBeforeUnmount(() => {
-  io?.disconnect()
-  cancelAnimationFrame(raf)
-  clearTimeout(timer)
+  st?.kill()
+  tween?.kill()
 })
 </script>
 

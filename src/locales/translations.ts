@@ -9,14 +9,17 @@ export interface TranslationSchema {
       scenarios: string
       faq: string
     }
-    requestDemo: string
+    /** Кнопка формы заявки: шапка, меню, первый экран, синий блок, «Платформа для врача» */
+    discuss: string
+    /** Вход в кабинет врача: короткая подпись в шапке и полная в меню и блоке врача */
+    login: string
+    loginLong: string
   }
   hero: {
     words: string[]
     subtitle: string
     description: string
     downloadApp: string
-    requestDemo: string
     patientsCount: string
     grants: {
       presidential: string
@@ -54,7 +57,6 @@ export interface TranslationSchema {
     doctorTitle: string
     doctorSpan: string
     doctorText: string
-    doctorBtn: string
     watch: string
     pause: string
     patientTitle: string
@@ -142,6 +144,7 @@ export interface TranslationSchema {
     sections: string
     contacts: string
     address: string
+    /** {year} заменяется текущим годом */
     rights: string
     documents: string
     privacyPolicy: string
@@ -184,14 +187,15 @@ export const translations: Record<Language, TranslationSchema> = {
         scenarios: 'Сценарии',
         faq: 'FAQ',
       },
-      requestDemo: 'Запросить демо',
+      discuss: 'Обсудить внедрение',
+      login: 'Войти',
+      loginLong: 'Войти в кабинет врача',
     },
     hero: {
       words: ['AI', 'ПУЗ', 'Health', 'Мониторинг', 'Аналитика', 'ПМСП', 'Поддержка', 'Контроль'],
       subtitle: 'Цифровая платформа для пациента и медицинской организации',
       description: 'qMed AI помогает пациенту быть под наблюдением каждый день, а медицинской организации – раньше видеть риски и вовремя реагировать.',
       downloadApp: 'Скачать приложение',
-      requestDemo: 'Запросить демо-версию',
       patientsCount: 'пациентов уже с нами',
       grants: {
         presidential: 'Президентский грант',
@@ -229,7 +233,6 @@ export const translations: Record<Language, TranslationSchema> = {
       doctorTitle: 'Платформа для ',
       doctorSpan: 'врача',
       doctorText: 'Единая цифровая среда наблюдения: структурированная картина состояния пациентов между визитами, сигналы риска, очередь внимания и аналитика по охвату, участкам и врачам — вместо разрозненных таблиц, чатов и звонков.',
-      doctorBtn: 'Обсудить внедрение',
       watch: 'Смотреть',
       pause: 'Пауза',
       patientTitle: 'Приложение для ',
@@ -353,7 +356,7 @@ export const translations: Record<Language, TranslationSchema> = {
       sections: 'Разделы',
       contacts: 'Контакты',
       address: 'Алматы, Кабдолова 22Б',
-      rights: '© qMed AI 2026 · ТОО «qBots»',
+      rights: '© {year} qMed AI. Все права защищены. ТОО «qBots»',
       documents: 'Документы',
       privacyPolicy: 'Политика конфиденциальности',
       publicOffer: 'Публичная оферта',
@@ -392,14 +395,15 @@ export const translations: Record<Language, TranslationSchema> = {
         scenarios: 'Сценарийлер',
         faq: 'Сұрақ-жауап',
       },
-      requestDemo: 'Демо сұрау',
+      discuss: 'Енгізуді талқылау',
+      login: 'Кіру',
+      loginLong: 'Дәрігер кабинетіне кіру',
     },
     hero: {
       words: ['AI', 'АББ', 'Health', 'Мониторинг', 'Аналитика', 'МСАК', 'Қолдау', 'Бақылау'],
       subtitle: 'Пациент пен медициналық ұйымға арналған цифрлық платформа',
       description: 'qMed AI пациентке күнделікті бақылауда болуға, ал медициналық ұйымға – тәуекелдерді ертерек көріп, уақытылы әрекет етуге көмектеседі.',
       downloadApp: 'Қолданбаны жүктеу',
-      requestDemo: 'Демо-нұсқаны сұрау',
       patientsCount: 'пациент бізбен бірге',
       grants: {
         presidential: 'Президенттік грант',
@@ -437,7 +441,6 @@ export const translations: Record<Language, TranslationSchema> = {
       doctorTitle: 'Дәрігерге арналған ',
       doctorSpan: 'платформа',
       doctorText: 'Кездесулер арасындағы бақылаудың бірыңғай цифрлық ортасы: шашыраңқы кестелер, чаттар мен қоңыраулардың орнына пациенттер жағдайының құрылымдық бейнесі, тәуекел сигналдары, назар кезегі және қамту, учаскелер мен дәрігерлер бойынша аналитика.',
-      doctorBtn: 'Енгізуді талқылау',
       watch: 'Көру',
       pause: 'Кідірту',
       patientTitle: 'Пациентке арналған ',
@@ -561,7 +564,7 @@ export const translations: Record<Language, TranslationSchema> = {
       sections: 'Бөлімдер',
       contacts: 'Байланыстар',
       address: 'Алматы, Қабдолов 22Б',
-      rights: '© qMed AI 2026 · «qBots» ЖШС',
+      rights: '© {year} qMed AI. Барлық құқықтар қорғалған. «qBots» ЖШС',
       documents: 'Құжаттар',
       privacyPolicy: 'Құпиялық саясаты',
       publicOffer: 'Жария оферта',
@@ -600,14 +603,15 @@ export const translations: Record<Language, TranslationSchema> = {
         scenarios: 'Scenarios',
         faq: 'FAQ',
       },
-      requestDemo: 'Request a demo',
+      discuss: 'Discuss implementation',
+      login: 'Log in',
+      loginLong: 'Doctor portal login',
     },
     hero: {
       words: ['AI', 'DMP', 'Health', 'Monitoring', 'Analytics', 'PHC', 'Support', 'Control'],
       subtitle: 'Digital platform for patients and healthcare organizations',
       description: 'qMed AI helps patients stay monitored every day, while enabling healthcare organizations to detect risks early and respond in time.',
       downloadApp: 'Download app',
-      requestDemo: 'Request a demo',
       patientsCount: 'patients already with us',
       grants: {
         presidential: 'Presidential Grant',
@@ -645,7 +649,6 @@ export const translations: Record<Language, TranslationSchema> = {
       doctorTitle: 'Platform for ',
       doctorSpan: 'doctors',
       doctorText: 'A unified digital care environment: a structured view of patient health between visits, risk signals, an attention queue, and analytics across coverage, districts, and doctors — instead of scattered spreadsheets, chats, and calls.',
-      doctorBtn: 'Discuss implementation',
       watch: 'Watch',
       pause: 'Pause',
       patientTitle: 'App for ',
@@ -769,7 +772,7 @@ export const translations: Record<Language, TranslationSchema> = {
       sections: 'Sections',
       contacts: 'Contacts',
       address: 'Almaty, Kabdolov St. 22B',
-      rights: '© qMed AI 2026 · qBots LLP',
+      rights: '© {year} qMed AI. All rights reserved. qBots LLP',
       documents: 'Documents',
       privacyPolicy: 'Privacy Policy',
       publicOffer: 'Public Offer',

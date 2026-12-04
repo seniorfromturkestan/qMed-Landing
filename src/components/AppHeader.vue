@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useAppStore } from '../stores/appStore'
 import type { Language } from '../locales/translations'
 import SiteLink from './SiteLink.vue'
+import { DOCTOR_PORTAL } from '../data/links'
 import logoImg from '../assets/Logo.png'
 
 const store = useAppStore()
@@ -45,17 +46,18 @@ onUnmounted(() => {
 
 <template>
   <header class="fixed inset-x-0 top-0 z-40 border-b border-ink/10 bg-white">
-    <div class="wrap flex h-[var(--header-h)] items-center gap-6">
+    <!-- 1024–1279 px: отступы и шрифт компактнее, иначе с «Войти» и «Обсудить внедрение» строка не помещается -->
+    <div class="wrap flex h-[var(--header-h)] items-center gap-6 lg:gap-2 xl:gap-6">
       <RouterLink to="/" class="-ml-1 flex h-11 shrink-0 items-center rounded-[8px] px-1">
-        <img :src="logoImg" alt="qMed AI" width="126" height="40" class="h-9 w-auto lg:h-10" />
+        <img :src="logoImg" alt="qMed AI" width="126" height="40" class="h-9 w-auto lg:h-7 xl:h-10" />
       </RouterLink>
 
       <!-- Навигация: видна от 1024 px, ниже уходит в меню -->
-      <nav class="ml-4 hidden items-center lg:flex" :aria-label="store.t.a11y.menu">
+      <nav class="hidden items-center lg:flex xl:ml-4" :aria-label="store.t.a11y.menu">
         <SiteLink v-for="l in links" :key="l.href" :to="l.href" class="nav-link">{{ l.label }}</SiteLink>
       </nav>
 
-      <div class="ml-auto flex items-center gap-2">
+      <div class="ml-auto flex items-center gap-2 lg:gap-1.5 xl:gap-2">
         <div ref="langRef" class="relative">
           <button
             type="button"
@@ -83,8 +85,13 @@ onUnmounted(() => {
           </div>
         </div>
 
-        <button type="button" class="btn btn-primary hidden !min-h-[44px] !px-5 !text-[15px] lg:inline-flex" @click="store.openDemoModal">
-          {{ store.t.header.requestDemo }}
+        <!-- Вход в кабинет врача: второстепенная кнопка между языком и заявкой -->
+        <a :href="DOCTOR_PORTAL" target="_blank" rel="noopener" class="btn btn-secondary hidden !min-h-[44px] !gap-1.5 !px-2.5 !text-[14px] lg:inline-flex xl:!px-4 xl:!text-[15px]">
+          <svg class="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /><path d="m10 17 5-5-5-5" /><path d="M15 12H3" /></svg>
+          {{ store.t.header.login }}
+        </a>
+        <button type="button" class="btn btn-primary hidden !min-h-[44px] !px-3.5 !text-[14px] lg:inline-flex xl:!px-5 xl:!text-[15px]" @click="store.openDemoModal">
+          {{ store.t.header.discuss }}
         </button>
 
         <button
@@ -103,7 +110,7 @@ onUnmounted(() => {
 
 <style scoped>
 .nav-link {
-  @apply inline-flex min-h-[44px] items-center rounded-[10px] px-3 text-[15px] font-semibold text-ink;
+  @apply inline-flex min-h-[44px] items-center rounded-[10px] px-3 text-[15px] font-semibold text-ink lg:px-1.5 lg:text-[14px] lg:tracking-[-0.01em] xl:px-3 xl:text-[15px] xl:tracking-normal;
   transition: color 160ms ease, background-color 160ms ease;
 }
 .nav-link:hover {

@@ -4,6 +4,7 @@
 import { nextTick, onBeforeUnmount, onMounted, reactive } from 'vue'
 import { useAppStore } from '../stores/appStore'
 import StoreBadges from './StoreBadges.vue'
+import { DOCTOR_PORTAL } from '../data/links'
 import platform1 from '../assets/my-platform-1.mp4'
 import platformVideo from '../assets/desktop-video.mp4'
 import myapp2 from '../assets/my-app-2.mp4'
@@ -109,7 +110,10 @@ onBeforeUnmount(() => {
         <div v-reveal class="col-span-4 md:col-span-4">
           <h2 class="t-h2">{{ store.t.products.doctorTitle }}{{ store.t.products.doctorSpan }}</h2>
           <p class="t-body t-muted mt-5">{{ store.t.products.doctorText }}</p>
-          <button type="button" class="btn btn-primary mt-8" @click="store.openDemoModal">{{ store.t.products.doctorBtn }}</button>
+          <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <button type="button" class="btn btn-primary" @click="store.openDemoModal">{{ store.t.header.discuss }}</button>
+            <a :href="DOCTOR_PORTAL" target="_blank" rel="noopener" class="btn btn-secondary">{{ store.t.header.loginLong }}</a>
+          </div>
         </div>
         <div class="col-span-4 md:col-span-8">
           <figure v-reveal="80" class="frame">

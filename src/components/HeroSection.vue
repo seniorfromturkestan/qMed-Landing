@@ -62,6 +62,8 @@ function scrollToApp() {
         <span class="blob b3" />
         <span class="blob b4" />
       </div>
+      <!-- Внизу фон плавно уходит в белый: нет прямой линии над полосой партнёров -->
+      <div class="fade-bottom" aria-hidden="true" />
     <div class="wrap flex flex-1 flex-col items-center justify-center py-[clamp(40px,6vh,72px)] text-center">
       <div ref="textBox" class="flex w-full flex-col items-center">
       <!-- При загрузке: заголовок, затем описание, кнопки и строка доверия с шагом 100 мс -->
@@ -70,7 +72,7 @@ function scrollToApp() {
 
       <div v-reveal="200" class="mt-8 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row">
         <button type="button" class="btn btn-primary" @click="scrollToApp">{{ store.t.hero.downloadApp }}</button>
-        <button type="button" class="btn btn-secondary" @click="store.openDemoModal">{{ store.t.hero.requestDemo }}</button>
+        <button type="button" class="btn btn-secondary" @click="store.openDemoModal">{{ store.t.header.discuss }}</button>
       </div>
 
       <!-- Строка доверия -->
@@ -209,6 +211,14 @@ function scrollToApp() {
   .blob {
     animation: none;
   }
+}
+.fade-bottom {
+  position: absolute;
+  inset: auto 0 0;
+  height: 140px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0), #fff);
 }
 .hero-lead {
   color: rgba(5, 7, 15, 0.7);

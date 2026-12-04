@@ -25,6 +25,7 @@ uniform vec2 uMouse;
 uniform float uMouseOn;
 uniform vec4 uBox;
 uniform float uVeil;
+uniform float uSide;
 vec3 perm(vec3 x){return mod(((x*34.)+1.)*x,289.);}
 float snoise(vec2 v){
   const vec4 C=vec4(.211324865405187,.366025403784439,-.577350269189626,.024390243902439);
@@ -61,6 +62,9 @@ void main(){
   vec2 d=max(abs(uv-c)-hs,0.)*vec2(uRes.x/uRes.y,1.);
   float veil=1.-smoothstep(0.,.22,length(d));
   col=mix(col,vec3(1.),veil*uVeil);
+  /* От 768 px цвет только по краям: центральная часть ширины белая, пятна в крайних ~25–30% с каждой стороны */
+  float mid=(1.-smoothstep(.18,.26,abs(uv.x-.5)))*uSide;
+  col=mix(col,vec3(1.),mid);
   gl_FragColor=vec4(col,1.);
 }`
 
@@ -108,7 +112,7 @@ function init() {
   const a = gl.getAttribLocation(prog, 'a')
   gl.enableVertexAttribArray(a)
   gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0)
-  for (const k of ['uRes', 'uTime', 'uMouse', 'uMouseOn', 'uBox', 'uVeil']) loc[k] = gl.getUniformLocation(prog, k)
+  for (const k of ['uRes', 'uTime', 'uMouse', 'uMouseOn', 'uBox', 'uVeil', 'uSide']) loc[k] = gl.getUniformLocation(prog, k)
   return true
 }
 
@@ -163,6 +167,7 @@ function draw(now: number) {
   gl!.uniform4f(loc.uBox, box[0], box[1], box[2], box[3])
   // Телефон: текст занимает почти весь экран, поэтому под ним цвета чуть больше
   gl!.uniform1f(loc.uVeil, small() ? 0.72 : 0.84)
+  gl!.uniform1f(loc.uSide, small() ? 0 : 1)
   gl!.drawArrays(gl!.TRIANGLES, 0, 3)
   if (!shown.value) shown.value = true
 }

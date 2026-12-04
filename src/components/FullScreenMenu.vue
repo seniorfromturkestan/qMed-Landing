@@ -5,6 +5,7 @@ import { useAppStore } from '../stores/appStore'
 import BaseDialog from './BaseDialog.vue'
 import SiteLink from './SiteLink.vue'
 import StoreBadges from './StoreBadges.vue'
+import { DOCTOR_PORTAL } from '../data/links'
 import logoImg from '../assets/Logo.png'
 
 const store = useAppStore()
@@ -21,7 +22,7 @@ const links = computed(() => [
 // Переход по ссылке закрывает меню
 watch(() => route.fullPath, store.closeMobileMenu)
 
-function requestDemo() {
+function discuss() {
   store.closeMobileMenu()
   store.openDemoModal()
 }
@@ -67,8 +68,12 @@ function requestDemo() {
         </div>
       </div>
 
-      <div class="wrap mt-auto pb-6 pt-8">
-        <button type="button" class="btn btn-primary w-full" @click="requestDemo">{{ store.t.header.requestDemo }}</button>
+      <div class="wrap mt-auto flex flex-col gap-3 pb-6 pt-8">
+        <a :href="DOCTOR_PORTAL" target="_blank" rel="noopener" class="btn btn-secondary w-full">
+          <svg class="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /><path d="m10 17 5-5-5-5" /><path d="M15 12H3" /></svg>
+          {{ store.t.header.loginLong }}
+        </a>
+        <button type="button" class="btn btn-primary w-full" @click="discuss">{{ store.t.header.discuss }}</button>
       </div>
     </div>
   </BaseDialog>
