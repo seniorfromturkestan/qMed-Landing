@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Блоки продукта. Ролики играют сами, без звука и по кругу, но только пока блок на экране.
-// До первого появления на экране файл не грузится, видна обложка.
+// До первого появления на экране файл не грузится, видна обложка; обложка тоже грузится по прокрутке.
 import { nextTick, onBeforeUnmount, onMounted, reactive } from 'vue'
 import { useAppStore } from '../stores/appStore'
 import StoreBadges from './StoreBadges.vue'
@@ -25,6 +25,8 @@ function useAutoVideo(list: string[]) {
     loaded: false,
     playing: false,
     visible: false,
+    /** Блок близко к экрану: пора грузить обложку */
+    near: false,
     /** Человек сам нажал паузу или ещё не нажал «Смотреть» при reduced motion */
     held: reduced,
   })
@@ -63,6 +65,7 @@ const doctor = useAutoVideo([platform1, platformVideo])
 const patient = useAutoVideo([myapp2, myapp1])
 
 let io: IntersectionObserver | undefined
+let nearIo: IntersectionObserver | undefined
 onMounted(() => {
   const players = [doctor, patient]
   io = new IntersectionObserver(
@@ -71,12 +74,30 @@ onMounted(() => {
     },
     { threshold: 0.25 },
   )
+  // Обложки тоже по прокрутке: за 800 px до появления блока
+  nearIo = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue
+        const p = players.find((x) => x.el() === e.target)
+        if (p) p.s.near = true
+        nearIo?.unobserve(e.target)
+      }
+    },
+    { rootMargin: '800px 0px' },
+  )
   for (const p of players) {
     const v = p.el()
-    if (v) io.observe(v)
+    if (v) {
+      io.observe(v)
+      nearIo.observe(v)
+    }
   }
 })
-onBeforeUnmount(() => io?.disconnect())
+onBeforeUnmount(() => {
+  io?.disconnect()
+  nearIo?.disconnect()
+})
 </script>
 
 <template>
@@ -96,7 +117,7 @@ onBeforeUnmount(() => io?.disconnect())
                 :ref="doctor.setEl"
                 class="h-full w-full object-cover"
                 :src="doctor.s.loaded ? doctor.list[doctor.s.index] : undefined"
-                :poster="doctorPoster"
+                :poster="doctor.s.near ? doctorPoster : undefined"
                 :aria-label="store.t.products.doctorTitle + store.t.products.doctorSpan"
                 muted
                 playsinline
@@ -128,7 +149,7 @@ onBeforeUnmount(() => io?.disconnect())
                 :ref="patient.setEl"
                 class="h-full w-full object-cover"
                 :src="patient.s.loaded ? patient.list[patient.s.index] : undefined"
-                :poster="patientPoster"
+                :poster="patient.s.near ? patientPoster : undefined"
                 :aria-label="store.t.products.patientTitle + store.t.products.patientSpan"
                 muted
                 playsinline
