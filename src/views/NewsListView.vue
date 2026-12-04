@@ -99,7 +99,7 @@ const moreSkeletons = computed(() => (loadingMore.value ? Math.min(MORE_STEP, to
       <span class="px-1">{{ store.t.blog.crumb }}</span>
     </nav>
     <div v-reveal class="mt-4 lg:grid lg:grid-cols-12 lg:items-end lg:gap-x-6">
-      <h1 class="t-display lg:col-span-7">{{ store.t.blog.title }}qMed AI{{ store.t.blog.titleEnd }}</h1>
+      <h1 class="list-title lg:col-span-7">{{ store.t.blog.title }}qMed AI{{ store.t.blog.titleEnd }}</h1>
       <p class="t-lead t-muted mt-4 lg:col-span-4 lg:col-start-9 lg:mt-0 lg:pb-2">{{ store.t.blog.subtitle }}</p>
     </div>
 
@@ -147,6 +147,14 @@ const moreSkeletons = computed(() => (loadingMore.value ? Math.min(MORE_STEP, to
 </template>
 
 <style scoped>
+/* Заголовок страницы: полужирный, до 64 px (был 96 px, жирный) */
+.list-title {
+  font-size: clamp(2.25rem, 1.5rem + 3vw, 4rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
 .crumb {
   @apply -ml-1 inline-flex min-h-[44px] items-center rounded-[6px] px-1;
   transition: color 160ms ease;

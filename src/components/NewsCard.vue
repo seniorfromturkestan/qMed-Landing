@@ -44,15 +44,15 @@ const cover = computed(() => (broken.value ? null : props.item.cover_image_url))
 <style scoped>
 .news-title {
   font-size: 1.1875rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.22;
   transition: color 160ms ease;
 }
 .news-title-lg {
-  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem);
-  letter-spacing: -0.035em;
-  line-height: 1.12;
+  font-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.875rem);
+  letter-spacing: -0.025em;
+  line-height: 1.18;
 }
 .news-card {
   border: 1px solid transparent;

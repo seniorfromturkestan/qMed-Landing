@@ -27,25 +27,31 @@ watch(
 
 <style scoped>
 /* Типографика тела статьи (контент приходит через v-html, поэтому :deep) */
+/* 18 px на телефоне, 19 px от 768 px */
 .article {
-  font-size: 17px;
-  line-height: 1.75;
+  font-size: 18px;
+  line-height: 1.7;
   overflow-wrap: break-word;
 }
+@media (min-width: 768px) {
+  .article {
+    font-size: 19px;
+  }
+}
 .article :deep(p) {
-  margin: 0 0 20px;
+  margin: 0 0 22px;
 }
 .article :deep(h2) {
-  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
-  line-height: 1.15;
-  font-weight: 700;
+  font-size: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem);
+  line-height: 1.2;
+  font-weight: 600;
   margin: 48px 0 16px;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
 }
 .article :deep(h3) {
   font-size: 21px;
   line-height: 1.3;
-  font-weight: 700;
+  font-weight: 600;
   margin: 34px 0 12px;
 }
 .article :deep(h4) {
@@ -91,9 +97,9 @@ watch(
   content: '';
   position: absolute;
   left: 0;
-  top: 11px;
-  width: 12px;
-  height: 12px;
+  top: 0.6em;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background: #1b59f8;
 }
@@ -201,9 +207,4 @@ watch(
   margin: 36px 0;
 }
 
-@media (max-width: 640px) {
-  .article {
-    font-size: 16px;
-  }
-}
 </style>

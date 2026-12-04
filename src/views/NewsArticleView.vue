@@ -105,7 +105,9 @@ async function copyLink() {
 </script>
 
 <template>
+  <!-- Одна колонка по центру: заголовок, обложка и текст одной ширины -->
   <article class="wrap pb-[clamp(56px,8vw,96px)] pt-[clamp(32px,5vw,64px)]">
+    <div class="article-col">
     <nav class="t-small flex flex-wrap items-center gap-1 text-ink/64" aria-label="breadcrumb">
       <RouterLink to="/" class="crumb">{{ store.t.blog.home }}</RouterLink>
       <span aria-hidden="true">/</span>
@@ -113,28 +115,25 @@ async function copyLink() {
     </nav>
 
     <template v-if="article">
-      <header v-reveal class="mt-4 lg:grid lg:grid-cols-12 lg:gap-x-6">
-        <h1 class="article-title lg:col-span-9">{{ article.title }}</h1>
-        <time :datetime="article.published_at" class="t-small t-muted nums mt-5 block lg:col-span-9">{{ date }}</time>
+      <header v-reveal class="mt-4">
+        <h1 class="article-title">{{ article.title }}</h1>
+        <time :datetime="article.published_at" class="t-small t-muted nums mt-5 block">{{ date }}</time>
       </header>
 
       <!-- Обложка: та же пропорция 3:2, что на карточках -->
-      <div v-if="article.cover_image_url" v-reveal="80" class="mt-8 aspect-[3/2] overflow-hidden rounded-plane bg-ink/[0.06] lg:mt-12 lg:w-[83.333%]">
+      <div v-if="article.cover_image_url" v-reveal="80" class="mt-8 aspect-[3/2] overflow-hidden rounded-plane bg-ink/[0.06] lg:mt-10">
         <img :src="article.cover_image_url" :alt="article.title" class="h-full w-full object-cover" />
       </div>
 
-      <!-- Текст: колонка чтения 720 px со сдвигом от левого края -->
-      <div class="lg:grid lg:grid-cols-12 lg:gap-x-6">
-        <div v-reveal="160" class="lg:col-span-8 lg:col-start-3">
-          <MarkdownContent class="max-w-read py-10 lg:py-14" :source="article.content" />
+      <div v-reveal="160">
+        <MarkdownContent class="py-10 lg:py-12" :source="article.content" />
 
-          <div class="max-w-read border-t border-ink/10 pt-6">
-            <RouterLink to="/news" class="link inline-flex min-h-[44px] items-center">{{ store.t.blog.all }}</RouterLink>
-            <div class="mt-4 flex flex-wrap items-center gap-2">
-              <span class="t-small t-muted mr-2">{{ store.t.blog.share }}</span>
-              <a v-for="s in shareLinks" :key="s.label" :href="s.href" target="_blank" rel="noopener noreferrer" class="btn btn-secondary !min-h-[44px] !px-4 !text-sm">{{ s.label }}</a>
-              <button type="button" class="btn btn-secondary !min-h-[44px] !px-4 !text-sm" @click="copyLink">{{ copied ? store.t.blog.copied : store.t.blog.copy }}</button>
-            </div>
+        <div class="border-t border-ink/10 pt-6">
+          <RouterLink to="/news" class="link inline-flex min-h-[44px] items-center">{{ store.t.blog.all }}</RouterLink>
+          <div class="mt-4 flex flex-wrap items-center gap-2">
+            <span class="t-small t-muted mr-2">{{ store.t.blog.share }}</span>
+            <a v-for="s in shareLinks" :key="s.label" :href="s.href" target="_blank" rel="noopener noreferrer" class="btn btn-secondary !min-h-[44px] !px-4 !text-sm">{{ s.label }}</a>
+            <button type="button" class="btn btn-secondary !min-h-[44px] !px-4 !text-sm" @click="copyLink">{{ copied ? store.t.blog.copied : store.t.blog.copy }}</button>
           </div>
         </div>
       </div>
@@ -145,13 +144,14 @@ async function copyLink() {
       <div class="h-10 w-full max-w-[720px] rounded-full bg-ink/[0.06]" />
       <div class="mt-3 h-10 w-2/3 max-w-[480px] rounded-full bg-ink/[0.06]" />
       <div class="mt-6 h-4 w-32 rounded-full bg-ink/[0.06]" />
-      <div class="mt-10 aspect-[3/2] rounded-plane bg-ink/[0.06] lg:w-[83.333%]" />
+      <div class="mt-10 aspect-[3/2] rounded-plane bg-ink/[0.06]" />
     </div>
 
     <!-- Ошибка -->
     <div v-else class="py-16">
       <p class="t-lead">{{ store.t.blog.articleError }}</p>
       <button type="button" class="btn btn-secondary mt-5" @click="load">{{ store.t.blog.retry }}</button>
+    </div>
     </div>
   </article>
 
@@ -169,11 +169,17 @@ async function copyLink() {
 </template>
 
 <style scoped>
+/* Колонка чтения: 880 px по центру, текст во всю ширину обложки */
+.article-col {
+  max-width: 880px;
+  margin-inline: auto;
+}
+/* Заголовок спокойнее: полужирный, до 44 px */
 .article-title {
-  font-size: clamp(1.875rem, 1.2rem + 3vw, 3.5rem);
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  line-height: 1.04;
+  font-size: clamp(1.75rem, 1.3rem + 1.9vw, 2.75rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.14;
   text-wrap: balance;
 }
 .crumb {
