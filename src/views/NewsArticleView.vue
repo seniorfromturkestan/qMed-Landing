@@ -1,28 +1,72 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useHead } from '@unhead/vue'
 import { useAppStore } from '../stores/appStore'
-import { findNews, getNews } from '../data/news'
+import { ApiError, fetchNews, fetchNewsArticle, isAbort, type NewsArticle, type NewsListItem } from '../api/news'
+import { formatNewsDate } from '../utils/newsDate'
 import NewsCard from '../components/NewsCard.vue'
+import MarkdownContent from '../components/MarkdownContent.vue'
 import ContactBanner from '../components/ContactBanner.vue'
 
 const store = useAppStore()
 const route = useRoute()
 const router = useRouter()
 
-const article = computed(() => findNews(String(route.params.slug), store.lang))
+const slug = computed(() => String(route.params.slug ?? ''))
 
-// Нет такой статьи - уводим в список
-watch(
-  article,
-  (a) => {
-    if (!a) router.replace({ name: 'news' })
-  },
-  { immediate: true },
-)
+const article = ref<NewsArticle | null>(null)
+const status = ref<'loading' | 'ready' | 'error'>('loading')
+const others = ref<NewsListItem[]>([])
+let controller: AbortController | undefined
 
-const pageUrl = computed(() => `https://qmedai.kz/news/${article.value?.slug ?? ''}`)
+async function loadArticle(signal: AbortSignal) {
+  try {
+    article.value = await fetchNewsArticle(slug.value, store.lang, signal)
+    status.value = 'ready'
+  } catch (e) {
+    if (isAbort(e)) return
+    // Нет такой новости - уводим в список
+    if (e instanceof ApiError && e.status === 404) {
+      router.replace({ name: 'news' })
+      return
+    }
+    article.value = null
+    status.value = 'error'
+  }
+}
+
+/** Блок «Другие новости»: не критичен, при ошибке просто не показываем */
+async function loadOthers(signal: AbortSignal) {
+  try {
+    const page = await fetchNews(store.lang, 4, 0, signal)
+    others.value = page.data.filter((n) => n.slug !== slug.value).slice(0, 3)
+  } catch (e) {
+    if (!isAbort(e)) others.value = []
+  }
+}
+
+/** Первая загрузка, «Повторить», переход к другой новости и смена языка */
+function load() {
+  // Уходим со страницы новости - параметр slug уже пуст, запрашивать нечего
+  if (route.name !== 'news-article') return
+  controller?.abort()
+  controller = new AbortController()
+  // Другая новость - показываем загрузку. Смена языка - текст остаётся, пока не придёт новый
+  if (article.value?.slug !== slug.value) {
+    article.value = null
+    others.value = []
+  }
+  if (!article.value) status.value = 'loading'
+  loadArticle(controller.signal)
+  loadOthers(controller.signal)
+}
+
+watch([slug, () => store.lang], load, { immediate: true })
+onBeforeUnmount(() => controller?.abort())
+
+const date = computed(() => (article.value ? formatNewsDate(article.value.published_at, store.lang) : ''))
+const pageUrl = computed(() => `https://qmedai.kz/news/${slug.value}`)
 
 useHead(() => ({
   title: article.value ? `${article.value.title} - qMed AI` : store.t.meta.newsTitle,
@@ -33,11 +77,9 @@ useHead(() => ({
     { property: 'og:description', content: article.value?.excerpt ?? '' },
     { property: 'og:type', content: 'article' },
     { property: 'og:url', content: pageUrl.value },
-    { property: 'article:published_time', content: article.value?.dateISO ?? '' },
+    { property: 'article:published_time', content: article.value?.published_at ?? '' },
   ],
 }))
-
-const others = computed(() => getNews(store.lang).filter((n) => n.slug !== article.value?.slug).slice(0, 3))
 
 const shareLinks = computed(() => {
   const u = encodeURIComponent(pageUrl.value)
@@ -63,67 +105,60 @@ async function copyLink() {
 </script>
 
 <template>
-  <template v-if="article">
-    <!-- Шапка статьи -->
-    <section class="border-b border-black/10 bg-[#f7f7f7]">
-      <div class="mx-auto max-w-container px-5 pt-10 pb-16 md:pt-14 md:pb-20">
-        <div class="mx-auto max-w-[720px]">
-          <nav class="flex flex-wrap items-center gap-2 text-[13px] text-black/50" aria-label="breadcrumb">
-            <RouterLink to="/" class="transition hover:text-primary">{{ store.t.blog.home }}</RouterLink>
-            <span>/</span>
-            <RouterLink to="/news" class="transition hover:text-primary">{{ store.t.blog.crumb }}</RouterLink>
-            <span>/</span>
-            <span>{{ article.categoryLabel }}</span>
-          </nav>
+  <!-- Шапка статьи -->
+  <section class="border-b border-black/10 bg-[#f7f7f7]">
+    <div class="mx-auto max-w-container px-5 pt-10 pb-16 md:pt-14 md:pb-20">
+      <div class="mx-auto max-w-[720px]">
+        <nav class="flex flex-wrap items-center gap-2 text-[13px] text-black/50" aria-label="breadcrumb">
+          <RouterLink to="/" class="transition hover:text-primary">{{ store.t.blog.home }}</RouterLink>
+          <span>/</span>
+          <RouterLink to="/news" class="transition hover:text-primary">{{ store.t.blog.crumb }}</RouterLink>
+        </nav>
+
+        <template v-if="article">
           <h1 class="mt-5 text-[28px] font-bold leading-tight tracking-tight md:text-[40px]">
             {{ article.title }}
           </h1>
-          <p class="mt-4 text-[17px] font-medium text-black/70 md:text-[19px]">{{ article.lead }}</p>
-          <div class="mt-6 flex flex-wrap items-center gap-3 text-sm text-black/50">
-            <span class="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">{{ article.categoryLabel }}</span>
-            <time :datetime="article.dateISO">{{ article.date }}</time>
-            <span class="h-1 w-1 rounded-full bg-black/30" />
-            <span>{{ article.readMinutes }} {{ store.t.blog.minRead }}</span>
-            <span class="h-1 w-1 rounded-full bg-black/30" />
-            <span>{{ article.source }}</span>
-          </div>
+          <time :datetime="article.published_at" class="mt-6 block text-sm text-black/50">{{ date }}</time>
+        </template>
+
+        <!-- Загрузка: заглушка заголовка и даты -->
+        <div v-else-if="status === 'loading'" aria-hidden="true" class="mt-5 animate-pulse">
+          <div class="h-8 w-full rounded-full bg-black/10 md:h-10" />
+          <div class="mt-3 h-8 w-2/3 rounded-full bg-black/10 md:h-10" />
+          <div class="mt-6 h-4 w-32 rounded-full bg-black/10" />
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- Тело статьи -->
-    <section class="bg-white">
-      <div class="mx-auto max-w-container px-5">
+  <!-- Тело статьи -->
+  <section class="bg-white">
+    <div class="mx-auto max-w-container px-5">
+      <template v-if="article">
         <!-- Обложка -->
-        <figure v-if="article.image" class="mx-auto -mt-8 max-w-[960px] md:-mt-10">
+        <figure v-if="article.cover_image_url" class="mx-auto -mt-8 max-w-[960px] md:-mt-10">
           <img
-            :src="article.image"
+            :src="article.cover_image_url"
             :alt="article.title"
             class="aspect-[16/9] w-full rounded-[16px] object-cover shadow-[0_15px_40px_rgba(0,0,0,0.12)]"
           />
-          <figcaption v-if="article.imageCaption" class="mt-3 text-center text-[13px] text-black/40">
-            {{ article.imageCaption }}
-          </figcaption>
         </figure>
 
-        <article class="article mx-auto max-w-[720px] py-12" v-html="article.body" />
+        <MarkdownContent class="mx-auto max-w-[720px] py-12" :source="article.content" />
 
         <div class="mx-auto max-w-[720px]">
-          <div class="flex flex-wrap gap-2">
-            <span
-              v-for="tag in article.hashtags"
-              :key="tag"
-              class="rounded-full bg-primary/[0.08] px-3 py-1.5 text-[13px] font-medium text-primary"
-            >#{{ tag }}</span>
-          </div>
-
-          <p v-if="article.sourceUrl" class="mt-8 border-t border-black/10 pt-5 text-sm text-black/50">
-            {{ store.t.blog.alsoOn }}
-            <a :href="article.sourceUrl" target="_blank" rel="noopener noreferrer" class="font-medium text-primary hover:underline">Astana Hub</a>.
-          </p>
+          <!-- Назад к списку -->
+          <RouterLink
+            to="/news"
+            class="inline-flex items-center gap-2 text-sm font-semibold text-primary transition hover:opacity-70"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg>
+            {{ store.t.blog.all }}
+          </RouterLink>
 
           <!-- Поделиться -->
-          <div class="mb-16 mt-8 flex flex-wrap items-center gap-3 text-sm text-black/50">
+          <div class="mb-16 mt-8 flex flex-wrap items-center gap-3 border-t border-black/10 pt-5 text-sm text-black/50">
             <span>{{ store.t.blog.share }}</span>
             <a
               v-for="s in shareLinks"
@@ -140,111 +175,47 @@ async function copyLink() {
             >{{ copied ? store.t.blog.copied : store.t.blog.copy }}</button>
           </div>
         </div>
-      </div>
-    </section>
+      </template>
 
-    <!-- Другие новости -->
-    <section class="bg-[#f7f7f7]">
-      <div class="mx-auto max-w-container px-5 py-16">
-        <h2 class="text-center text-3xl font-bold">
-          {{ store.t.blog.other }}<span class="text-primary">{{ store.t.blog.otherSpan }}</span>
-        </h2>
-        <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          <div v-for="(item, i) in others" :key="item.slug" v-reveal="i * 70" class="reveal">
-            <NewsCard :item="item" />
-          </div>
+      <!-- Загрузка: заглушка обложки и текста -->
+      <div v-else-if="status === 'loading'" aria-hidden="true" class="animate-pulse pb-16">
+        <div class="mx-auto -mt-8 aspect-[16/9] max-w-[960px] rounded-[16px] bg-[#e5e5e5] md:-mt-10" />
+        <div class="mx-auto max-w-[720px] space-y-4 py-12">
+          <div class="h-4 w-full rounded-full bg-black/10" />
+          <div class="h-4 w-full rounded-full bg-black/10" />
+          <div class="h-4 w-5/6 rounded-full bg-black/10" />
+          <div class="h-4 w-full rounded-full bg-black/10" />
+          <div class="h-4 w-2/3 rounded-full bg-black/10" />
         </div>
       </div>
-    </section>
 
-    <ContactBanner />
-  </template>
+      <!-- Ошибка -->
+      <div v-else class="py-20 text-center">
+        <p class="text-black/50">{{ store.t.blog.articleError }}</p>
+        <button
+          type="button"
+          class="mt-5 inline-flex items-center rounded-btn border-2 border-black px-7 py-3 text-sm font-medium transition hover:bg-black hover:text-white"
+          @click="load"
+        >
+          {{ store.t.blog.retry }}
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Другие новости -->
+  <section v-if="article && others.length" class="bg-[#f7f7f7]">
+    <div class="mx-auto max-w-container px-5 py-16">
+      <h2 class="text-center text-3xl font-bold">
+        {{ store.t.blog.other }}<span class="text-primary">{{ store.t.blog.otherSpan }}</span>
+      </h2>
+      <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div v-for="(item, i) in others" :key="item.slug" v-reveal="i * 70" class="reveal">
+          <NewsCard :item="item" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <ContactBanner />
 </template>
-
-<style scoped>
-/* Типографика тела статьи (контент приходит через v-html, поэтому :deep) */
-.article {
-  font-size: 17px;
-  line-height: 1.75;
-}
-.article :deep(p) {
-  margin: 0 0 20px;
-}
-.article :deep(h2) {
-  font-size: 26px;
-  line-height: 1.25;
-  font-weight: 700;
-  margin: 44px 0 16px;
-  letter-spacing: -0.01em;
-}
-.article :deep(h2)::before {
-  content: '';
-  display: block;
-  width: 40px;
-  height: 4px;
-  border-radius: 2px;
-  background: #1b59f8;
-  margin-bottom: 14px;
-}
-.article :deep(ul) {
-  margin: 0 0 22px;
-}
-.article :deep(li) {
-  position: relative;
-  padding-left: 28px;
-  margin: 0 0 10px;
-}
-.article :deep(li)::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 11px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #1b59f8;
-}
-.article :deep(.highlight) {
-  background: rgba(27, 89, 248, 0.06);
-  border-left: 4px solid #1b59f8;
-  border-radius: 0 12px 12px 0;
-  padding: 20px 24px;
-  margin: 28px 0;
-}
-.article :deep(.highlight p:last-child) {
-  margin: 0;
-}
-.article :deep(.facts) {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-  margin: 30px 0;
-}
-.article :deep(.fact) {
-  background: #05070f;
-  color: #fff;
-  border-radius: 14px;
-  padding: 20px 18px;
-}
-.article :deep(.fact b) {
-  display: block;
-  font-size: 30px;
-  font-weight: 700;
-  line-height: 1;
-  margin-bottom: 6px;
-}
-.article :deep(.fact span) {
-  display: block;
-  font-size: 13px;
-  line-height: 1.35;
-  color: rgba(255, 255, 255, 0.65);
-}
-@media (max-width: 640px) {
-  .article {
-    font-size: 16px;
-  }
-  .article :deep(.facts) {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-</style>

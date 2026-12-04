@@ -1,21 +1,26 @@
 <script setup lang="ts">
-import type { NewsItem } from '../data/news'
+import { computed, ref, watch } from 'vue'
+import type { NewsListItem } from '../api/news'
 import { useAppStore } from '../stores/appStore'
+import { formatNewsDate } from '../utils/newsDate'
 
-defineProps<{
-  item: NewsItem
+const props = defineProps<{
+  item: NewsListItem
   /** Крупная карточка (первая новость в списке) */
   featured?: boolean
 }>()
 
 const store = useAppStore()
 
-const covers: Record<number, string> = {
-  1: 'bg-gradient-to-br from-primary to-[#0b2d8a]',
-  2: 'bg-gradient-to-br from-[#05070f] via-[#0f2f7a] to-primary',
-  3: 'bg-gradient-to-br from-[#2f7cff] via-primary to-[#0f2f7a]',
-  4: 'bg-gradient-to-br from-[#0d1b3f] to-primary',
-}
+const date = computed(() => formatNewsDate(props.item.published_at, store.lang))
+
+// Обложки нет или она не загрузилась - показываем градиент
+const broken = ref(false)
+watch(
+  () => props.item.cover_image_url,
+  () => (broken.value = false),
+)
+const cover = computed(() => (broken.value ? null : props.item.cover_image_url))
 </script>
 
 <template>
@@ -27,37 +32,25 @@ const covers: Record<number, string> = {
     <!-- Обложка -->
     <div
       class="relative overflow-hidden"
-      :class="[item.image ? '' : covers[item.cover], featured ? 'min-h-[260px] md:min-h-[420px]' : 'aspect-[16/10]']"
+      :class="[cover ? '' : 'bg-gradient-to-br from-primary to-[#0b2d8a]', featured ? 'min-h-[260px] md:min-h-[420px]' : 'aspect-[16/10]']"
     >
       <img
-        v-if="item.image"
-        :src="item.image"
+        v-if="cover"
+        :src="cover"
         :alt="item.title"
         loading="lazy"
         class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+        @error="broken = true"
       />
-      <template v-else>
-        <div class="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(255,255,255,0.22),transparent_45%),radial-gradient(circle_at_15%_85%,rgba(255,255,255,0.12),transparent_40%)]" />
-        <span
-          class="absolute left-5 bottom-3 select-none whitespace-nowrap font-extrabold leading-none tracking-tight text-white/10"
-          :class="featured ? 'text-[72px] md:text-[104px]' : 'text-[56px]'"
-        >{{ item.coverWord }}</span>
-      </template>
-      <span class="absolute left-4 top-4 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold text-white backdrop-blur">
-        {{ item.categoryLabel }}
-      </span>
-      <span class="absolute right-4 top-4 rounded-full bg-white/20 px-3 py-1 text-xs font-medium text-white backdrop-blur">
-        {{ item.source }}
-      </span>
+      <div
+        v-else
+        class="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(255,255,255,0.22),transparent_45%),radial-gradient(circle_at_15%_85%,rgba(255,255,255,0.12),transparent_40%)]"
+      />
     </div>
 
     <!-- Текст -->
     <div v-if="featured" class="flex flex-col justify-center gap-4 p-7 md:p-11">
-      <div class="flex items-center gap-3 text-sm text-white/55">
-        <time :datetime="item.dateISO">{{ item.date }}</time>
-        <span class="h-1 w-1 rounded-full bg-white/40" />
-        <span>{{ item.readMinutes }} {{ store.t.blog.minRead }}</span>
-      </div>
+      <time :datetime="item.published_at" class="text-sm text-white/55">{{ date }}</time>
       <h2 class="text-2xl font-bold leading-tight md:text-[30px]">{{ item.title }}</h2>
       <p class="text-[15px] text-white/70">{{ item.excerpt }}</p>
       <span class="mt-1 inline-flex items-center gap-2 text-sm font-semibold text-white transition group-hover:text-[#9ab6ff]">
@@ -68,11 +61,7 @@ const covers: Record<number, string> = {
     <div v-else class="flex flex-1 flex-col gap-2.5 p-6">
       <h3 class="text-lg font-bold leading-snug">{{ item.title }}</h3>
       <p class="line-clamp-3 text-sm text-black/60">{{ item.excerpt }}</p>
-      <div class="mt-auto flex items-center gap-3 pt-2 text-[13px] text-black/50">
-        <time :datetime="item.dateISO">{{ item.date }}</time>
-        <span class="h-1 w-1 rounded-full bg-black/30" />
-        <span>{{ item.readMinutes }} {{ store.t.blog.minRead }}</span>
-      </div>
+      <time :datetime="item.published_at" class="mt-auto pt-2 text-[13px] text-black/50">{{ date }}</time>
     </div>
   </RouterLink>
 </template>

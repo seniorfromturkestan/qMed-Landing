@@ -1,16 +1,35 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { onBeforeUnmount, ref, watch } from 'vue'
 import { useAppStore } from '../stores/appStore'
-import { getNews } from '../data/news'
+import { fetchNews, isAbort, type NewsListItem } from '../api/news'
 import NewsCard from './NewsCard.vue'
 
 const store = useAppStore()
+
 // На главной показываем три последние новости
-const latest = computed(() => getNews(store.lang).slice(0, 3))
+const latest = ref<NewsListItem[]>([])
+let controller: AbortController | undefined
+
+async function load() {
+  controller?.abort()
+  controller = new AbortController()
+  try {
+    const page = await fetchNews(store.lang, 3, 0, controller.signal)
+    latest.value = page.data.slice(0, 3)
+  } catch (e) {
+    // Запрос упал - блок скрываем
+    if (!isAbort(e)) latest.value = []
+  }
+}
+
+// Первая загрузка и перезапрос при смене языка
+watch(() => store.lang, load, { immediate: true })
+onBeforeUnmount(() => controller?.abort())
 </script>
 
 <template>
-  <section id="news" class="relative overflow-hidden bg-[#f7f7f7]">
+  <!-- Новостей нет или запрос упал - блок не показываем -->
+  <section v-if="latest.length" id="news" class="relative overflow-hidden bg-[#f7f7f7]">
     <div class="relative z-10 mx-auto max-w-container px-5 py-20">
       <div v-reveal class="reveal flex flex-col items-center gap-4 text-center md:flex-row md:items-end md:justify-between md:text-left">
         <div>

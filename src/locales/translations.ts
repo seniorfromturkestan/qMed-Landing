@@ -85,15 +85,16 @@ export interface TranslationSchema {
     home: string
     all: string
     readMore: string
-    minRead: string
     share: string
     copy: string
     copied: string
-    alsoOn: string
     other: string
     otherSpan: string
     empty: string
-    filters: { all: string; grant: string; accel: string; expert: string }
+    showMore: string
+    loadError: string
+    articleError: string
+    retry: string
   }
   recommendations: {
     title: string
@@ -283,15 +284,16 @@ export const translations: Record<Language, TranslationSchema> = {
       home: 'Главная',
       all: 'Все новости',
       readMore: 'Читать новость',
-      minRead: 'мин чтения',
       share: 'Поделиться:',
       copy: 'Скопировать ссылку',
       copied: 'Скопировано',
-      alsoOn: 'Публикация также размещена в блоге qBots на',
       other: 'Другие ',
       otherSpan: 'новости',
-      empty: 'В этой категории пока нет новостей',
-      filters: { all: 'Все', grant: 'Гранты', accel: 'Акселерация и резидентство', expert: 'Экспертиза' },
+      empty: 'Новостей пока нет',
+      showMore: 'Показать ещё',
+      loadError: 'Не удалось загрузить новости',
+      articleError: 'Не удалось загрузить новость',
+      retry: 'Повторить',
     },
     recommendations: {
       title: 'Нас ',
@@ -484,15 +486,16 @@ export const translations: Record<Language, TranslationSchema> = {
       home: 'Басты бет',
       all: 'Барлық жаңалықтар',
       readMore: 'Жаңалықты оқу',
-      minRead: 'мин оқу',
       share: 'Бөлісу:',
       copy: 'Сілтемені көшіру',
       copied: 'Көшірілді',
-      alsoOn: 'Жарияланым qBots блогында да орналастырылған:',
       other: 'Басқа ',
       otherSpan: 'жаңалықтар',
-      empty: 'Бұл санатта әзірге жаңалық жоқ',
-      filters: { all: 'Барлығы', grant: 'Гранттар', accel: 'Акселерация және резиденттік', expert: 'Сараптама' },
+      empty: 'Әзірге жаңалық жоқ',
+      showMore: 'Тағы көрсету',
+      loadError: 'Жаңалықтарды жүктеу мүмкін болмады',
+      articleError: 'Жаңалықты жүктеу мүмкін болмады',
+      retry: 'Қайталау',
     },
     recommendations: {
       title: 'Бізді ',
@@ -685,15 +688,16 @@ export const translations: Record<Language, TranslationSchema> = {
       home: 'Home',
       all: 'All news',
       readMore: 'Read more',
-      minRead: 'min read',
       share: 'Share:',
       copy: 'Copy link',
       copied: 'Copied',
-      alsoOn: 'Also published in the qBots blog on',
       other: 'More ',
       otherSpan: 'news',
-      empty: 'No news in this category yet',
-      filters: { all: 'All', grant: 'Grants', accel: 'Acceleration & residency', expert: 'Expertise' },
+      empty: 'No news yet',
+      showMore: 'Show more',
+      loadError: 'Failed to load news',
+      articleError: 'Failed to load the article',
+      retry: 'Try again',
     },
     recommendations: {
       title: 'Recommended by ',
