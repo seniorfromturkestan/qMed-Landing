@@ -43,6 +43,8 @@ const routes = [
   ...certificateRoutes,
   // Временная страница образца стиля (удаляется на этапе 8)
   // Неизвестный адрес
+  // ВРЕМЕННО: образец цвета, удалить после выбора варианта
+  { path: '/color-sample', name: 'color-sample', component: () => import('../views/ColorSampleView.vue'), meta: { hideLayout: true } },
   { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('../views/NotFoundView.vue') },
 ]
 
