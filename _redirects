@@ -1,10 +1,11 @@
+/api/public/* https://qmedback.qbots.kz/public/:splat 200
+
 https://qmed.kz/* https://qmedai.kz/:splat 301!
 http://qmed.kz/* https://qmedai.kz/:splat 301!
 https://qbots.kz/* https://qmedai.kz/:splat 301!
 http://qbots.kz/* https://qmedai.kz/:splat 301!
 
-/api/telegram /.netlify/functions/telegram 200
-/api/* https://qmedback.qbots.kz/:splat 200
+/api/* /.netlify/functions/:splat 200
 /app /app.html 200
 /investors https://investors.qmedai.kz/ 200!
 /investors/* https://investors.qmedai.kz/:splat 200!

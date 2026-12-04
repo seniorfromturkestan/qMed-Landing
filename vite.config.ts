@@ -1,9 +1,10 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
-// Запросы /api/* в разработке уходят на dev-бэкенд (на продакшене то же делает public/_redirects)
+// Публичные методы бэкенда: /api/public/* в разработке уходит на dev-бэкенд
+// (на продакшене то же делает public/_redirects)
 const apiProxy = {
-  '^/api/': {
+  '^/api/public/': {
     target: 'https://back.dev.k12.kz',
     changeOrigin: true,
     rewrite: (path: string) => path.replace(/^\/api/, ''),
