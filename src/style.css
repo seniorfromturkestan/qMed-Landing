@@ -2,6 +2,16 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ── Основа ────────────────────────────────────────────────────── */
+:root {
+  /* Характер типографики. Значения по умолчанию, образец стиля их переопределяет */
+  --h-weight: 700;
+  --h-track: -0.025em;
+  --h-leading: 1.06;
+  --display-size: clamp(2rem, 1.2rem + 3.6vw, 3.5rem);
+  --btn-radius: 999px;
+}
+
 @layer base {
   * {
     margin: 0;
@@ -15,29 +25,159 @@
   }
 
   body {
-    @apply bg-white text-black font-sans antialiased;
+    @apply bg-white text-ink font-sans antialiased;
+  }
+
+  /* Общий фокус с клавиатуры: двойное кольцо, видно и на белом, и на синем, и на тёмном */
+  :focus-visible {
+    outline: 2px solid #1b59f8;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px #ffffff;
   }
 }
 
-/* ── Scroll-reveal (директива v-reveal) ────────────────────────── */
-.reveal {
-  opacity: 0;
-  transform: translateY(40px);
-  transition:
-    opacity 0.7s ease-out,
-    transform 0.7s ease-out;
-  will-change: opacity, transform;
-}
-.reveal-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
+@layer components {
+  /* Контейнер: один на весь сайт */
+  .wrap {
+    @apply mx-auto w-full;
+    max-width: calc(1200px + 2 * clamp(20px, 5vw, 48px));
+    padding-inline: clamp(20px, 5vw, 48px);
+  }
+  .section {
+    padding-block: clamp(56px, 8vw, 96px);
+  }
+  .grid-12 {
+    @apply grid grid-cols-4 gap-x-4 md:grid-cols-12 md:gap-x-6;
+  }
 
-@media (prefers-reduced-motion: reduce) {
-  .reveal {
-    opacity: 1;
+  /* Шкала шрифта: семь ступеней */
+  .t-display {
+    font-size: var(--display-size);
+    font-weight: var(--h-weight);
+    letter-spacing: var(--h-track);
+    line-height: var(--h-leading);
+    text-wrap: balance;
+  }
+  .t-h2 {
+    font-size: clamp(1.625rem, 1.25rem + 1.6vw, 2.5rem);
+    font-weight: var(--h-weight);
+    letter-spacing: var(--h-track);
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+  .t-h3 {
+    font-size: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+  }
+  .t-lead {
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+    line-height: 1.55;
+    max-width: 68ch;
+  }
+  .t-body {
+    font-size: 1rem;
+    line-height: 1.6;
+    max-width: 68ch;
+  }
+  .t-small {
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .t-micro {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .t-muted {
+    @apply text-ink/64;
+  }
+  .nums {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  /* Кнопки: наведение, нажатие, фокус, выключено */
+  .btn {
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 whitespace-nowrap px-7 text-base font-semibold;
+    border-radius: var(--btn-radius);
+    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 160ms ease;
+  }
+  .btn:active,
+  .btn.is-active {
+    transform: scale(0.98);
+  }
+  .btn:disabled,
+  .btn.is-disabled {
+    @apply cursor-not-allowed opacity-40;
     transform: none;
-    transition: none;
+  }
+  .btn-primary {
+    @apply bg-primary text-white;
+  }
+  .btn-primary:hover:not(:disabled),
+  .btn-primary.is-hover {
+    @apply bg-deep;
+  }
+  .btn-primary:active:not(:disabled),
+  .btn-primary.is-active {
+    @apply bg-ink;
+  }
+  .btn-secondary {
+    @apply border border-ink/20 bg-white text-ink;
+  }
+  .btn-secondary:hover:not(:disabled),
+  .btn-secondary.is-hover {
+    @apply border-primary text-primary;
+  }
+  .btn-secondary:active:not(:disabled),
+  .btn-secondary.is-active {
+    @apply border-deep bg-tint text-deep;
+  }
+  /* На синем блоке */
+  .btn-inverse {
+    @apply bg-white text-primary;
+  }
+  .btn-inverse:hover:not(:disabled),
+  .btn-inverse.is-hover {
+    @apply bg-tint text-deep;
+  }
+
+  /* Ссылка в тексте и «тихое» действие */
+  .link {
+    @apply font-semibold text-primary underline decoration-primary/30 underline-offset-4;
+    transition: color 160ms ease, text-decoration-color 160ms ease;
+  }
+  .link:hover,
+  .link.is-hover {
+    @apply text-deep decoration-deep;
+  }
+  .link:active,
+  .link.is-active {
+    @apply text-ink decoration-ink;
+  }
+
+  /* Два стиля поверхности */
+  .card {
+    @apply rounded-card border border-ink/10 bg-white;
+    transition: border-color 160ms ease;
+  }
+  a.card:hover,
+  button.card:hover,
+  .card.is-hover {
+    @apply border-primary;
+  }
+  .plane {
+    @apply rounded-plane bg-tint;
+  }
+  .hairline {
+    @apply border-ink/10;
+  }
+
+  .is-focus {
+    outline: 2px solid #1b59f8;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px #ffffff;
   }
 }
 
@@ -49,19 +189,23 @@
   display: none;
 }
 
-/* ── Свечение основной кнопки ──────────────────────────────────── */
+/* ── Старая кнопка: живёт, пока секции не переведены на .btn (этапы 3–7) ── */
 .btn-glow {
-  background-image: linear-gradient(120deg, #1b59f8 0%, #3b74ff 100%);
-  box-shadow: 0 8px 25px rgba(27, 89, 248, 0.35);
-  transition:
-    box-shadow 0.4s ease,
-    transform 0.3s ease,
-    background-position 0.6s ease;
-  background-size: 150% 100%;
-  background-position: 0% 0%;
+  background-color: #1b59f8;
+  transition: background-color 160ms ease;
 }
 .btn-glow:hover {
-  box-shadow: 0 12px 35px rgba(27, 89, 248, 0.55);
-  background-position: 100% 0%;
-  transform: translateY(-2px);
+  background-color: #0b2d8a;
+}
+
+/* Ничего не движется само; переходы по действию гасим, если человек просил */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

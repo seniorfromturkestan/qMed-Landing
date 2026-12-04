@@ -41,6 +41,8 @@ const routes = [
     meta: { hideLayout: true },
   },
   ...certificateRoutes,
+  // Временная страница образца стиля (удаляется на этапе 8)
+  { path: '/style-sample', name: 'style-sample', component: () => import('../views/StyleSampleView.vue'), meta: { hideLayout: true } },
   // Неизвестный адрес: на главную (отдельной страницы 404 нет)
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ]
