@@ -55,6 +55,8 @@ export interface TranslationSchema {
     doctorSpan: string
     doctorText: string
     doctorBtn: string
+    watch: string
+    pause: string
     patientTitle: string
     patientSpan: string
     patientText: string
@@ -224,6 +226,8 @@ export const translations: Record<Language, TranslationSchema> = {
       doctorSpan: 'врача',
       doctorText: 'Единая цифровая среда наблюдения: структурированная картина состояния пациентов между визитами, сигналы риска, очередь внимания и аналитика по охвату, участкам и врачам — вместо разрозненных таблиц, чатов и звонков.',
       doctorBtn: 'Обсудить внедрение',
+      watch: 'Смотреть',
+      pause: 'Пауза',
       patientTitle: 'Приложение для ',
       patientSpan: 'пациента',
       patientText: 'Понятный ежедневный маршрут: короткие чек-ины, самоконтроль показателей, напоминания и ЗОЖ-кабинеты — курение, алкоголь, питание, активность и эмоциональное здоровье. Пациент не остаётся один между визитами.',
@@ -427,6 +431,8 @@ export const translations: Record<Language, TranslationSchema> = {
       doctorSpan: 'платформа',
       doctorText: 'Кездесулер арасындағы бақылаудың бірыңғай цифрлық ортасы: шашыраңқы кестелер, чаттар мен қоңыраулардың орнына пациенттер жағдайының құрылымдық бейнесі, тәуекел сигналдары, назар кезегі және қамту, учаскелер мен дәрігерлер бойынша аналитика.',
       doctorBtn: 'Енгізуді талқылау',
+      watch: 'Көру',
+      pause: 'Кідірту',
       patientTitle: 'Пациентке арналған ',
       patientSpan: 'қолданба',
       patientText: 'Түсінікті күнделікті бағыт: қысқа чек-индер, көрсеткіштерді өзін-өзі бақылау, еске салулар және СӨС-кабинеттер — темекі шегу, алкоголь, тамақтану, белсенділік және эмоционалды денсаулық. Пациент кездесулер арасында жалғыз қалмайды.',
@@ -630,6 +636,8 @@ export const translations: Record<Language, TranslationSchema> = {
       doctorSpan: 'doctors',
       doctorText: 'A unified digital care environment: a structured view of patient health between visits, risk signals, an attention queue, and analytics across coverage, districts, and doctors — instead of scattered spreadsheets, chats, and calls.',
       doctorBtn: 'Discuss implementation',
+      watch: 'Watch',
+      pause: 'Pause',
       patientTitle: 'App for ',
       patientSpan: 'patients',
       patientText: 'A clear daily routine: short check-ins, vital sign self-monitoring, reminders, and healthy lifestyle hubs — smoking, alcohol, nutrition, physical activity, and mental wellbeing. Patients are never left alone between visits.',

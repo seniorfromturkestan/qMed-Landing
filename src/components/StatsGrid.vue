@@ -19,8 +19,8 @@ const chain = computed(() => (parts.value[1] ?? '').replace(/\.\s*$/, '').split(
 
 <template>
   <section id="scenarios" class="wrap section">
-    <div class="lg:grid lg:grid-cols-12 lg:gap-x-6">
-      <div class="lg:col-span-4">
+    <div class="lg:grid lg:grid-cols-12 lg:items-start lg:gap-x-6">
+      <div class="lg:col-span-5">
         <h2 class="t-h2">{{ store.t.stats.title }}</h2>
         <p class="t-body t-muted mt-4">{{ intro }}</p>
         <ol v-if="chain.length" class="mt-8 border-t border-ink/10">
@@ -30,14 +30,11 @@ const chain = computed(() => (parts.value[1] ?? '').replace(/\.\s*$/, '').split(
           </li>
         </ol>
       </div>
-      <dl class="mt-12 lg:col-span-7 lg:col-start-6 lg:mt-0">
-        <div
-          v-for="s in stats"
-          :key="s.n"
-          class="grid grid-cols-1 items-baseline gap-x-8 border-t border-ink/10 py-6 last:border-b sm:grid-cols-[minmax(0,5.5fr)_minmax(0,4.5fr)] lg:py-8"
-        >
+      <!-- Четыре числа сеткой 2 × 2 -->
+      <dl class="mt-12 grid grid-cols-1 gap-x-6 sm:grid-cols-2 lg:col-span-6 lg:col-start-7 lg:mt-0">
+        <div v-for="s in stats" :key="s.n" class="border-t border-ink/10 pb-8 pt-6 sm:pb-10">
           <dt class="num nums">{{ s.n }}</dt>
-          <dd class="t-body t-muted mt-2 sm:mt-0">{{ s.t }}</dd>
+          <dd class="t-body t-muted mt-3">{{ s.t }}</dd>
         </div>
       </dl>
     </div>
@@ -45,11 +42,11 @@ const chain = computed(() => (parts.value[1] ?? '').replace(/\.\s*$/, '').split(
 </template>
 
 <style scoped>
-/* Числа как типографический элемент */
+/* Числа: 64 px на телефоне, 80 px на десктопе */
 .num {
-  font-size: clamp(4.25rem, 2rem + 9vw, 9.5rem);
+  font-size: clamp(4rem, 3.2rem + 1.6vw, 5rem);
   font-weight: 700;
-  letter-spacing: -0.06em;
-  line-height: 0.86;
+  letter-spacing: -0.05em;
+  line-height: 0.95;
 }
 </style>

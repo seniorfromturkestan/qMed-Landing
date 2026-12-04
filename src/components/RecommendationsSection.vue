@@ -192,7 +192,7 @@ onUnmounted(unlock)
 }
 .letter-enter-active,
 .letter-leave-active {
-  transition: opacity 0.25s ease;
+  transition: opacity 180ms ease;
 }
 .letter-enter-from,
 .letter-leave-to {

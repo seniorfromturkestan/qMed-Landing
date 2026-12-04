@@ -30,7 +30,7 @@ const cover = computed(() => (broken.value ? null : props.item.cover_image_url))
   >
     <!-- Обложка: одна пропорция 3:2 на всех карточках -->
     <span class="block aspect-[3/2] overflow-hidden rounded-card bg-ink/[0.06]" :class="featured ? 'md:col-span-7' : ''">
-      <img v-if="cover" :src="cover" :alt="item.title" loading="lazy" class="h-full w-full object-cover" @error="broken = true" />
+      <img v-if="cover" :src="cover" :alt="item.title" loading="lazy" class="news-img h-full w-full object-cover" @error="broken = true" />
     </span>
     <span class="block" :class="featured ? 'mt-5 md:col-span-5 md:mt-0' : 'mt-4'">
       <time :datetime="item.published_at" class="t-small t-muted nums">{{ date }}</time>
@@ -53,6 +53,15 @@ const cover = computed(() => (broken.value ? null : props.item.cover_image_url))
   font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem);
   letter-spacing: -0.035em;
   line-height: 1.12;
+}
+.news-card:focus-visible {
+  outline-offset: 6px;
+}
+.news-img {
+  transition: transform 200ms ease;
+}
+.news-card:hover .news-img {
+  transform: scale(1.03);
 }
 .news-card:hover .news-title {
   color: #1b59f8;

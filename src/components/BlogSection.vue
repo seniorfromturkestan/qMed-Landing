@@ -39,14 +39,9 @@ onBeforeUnmount(() => controller?.abort())
         <RouterLink to="/news" class="btn btn-secondary">{{ store.t.blog.all }}</RouterLink>
       </div>
 
-      <!-- Первая новость шире, остальные уже -->
-      <div class="mt-10 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:mt-14 lg:grid-cols-12">
-        <NewsCard
-          v-for="(item, i) in latest"
-          :key="item.slug"
-          :item="item"
-          :class="i === 0 ? 'sm:col-span-2 lg:col-span-6' : 'lg:col-span-3'"
-        />
+      <!-- Сетка из трёх карточек одного размера; при двух новостях третья ячейка просто пустая -->
+      <div class="mt-10 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:mt-14 lg:grid-cols-3">
+        <NewsCard v-for="item in latest" :key="item.slug" :item="item" />
       </div>
     </div>
   </section>

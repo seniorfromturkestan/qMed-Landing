@@ -2,7 +2,6 @@
 import { computed } from 'vue'
 import { useAppStore } from '../stores/appStore'
 import SiteLink from './SiteLink.vue'
-import ScreenPlaceholder from './ScreenPlaceholder.vue'
 import minzdrav from '../assets/partners/minzdrav.webp'
 import cardio from '../assets/partners/cardio-ass.webp'
 import rphc from '../assets/partners/rphc.webp'
@@ -19,6 +18,9 @@ const partners = computed(() => [
   { name: 'Astana Hub', href: 'https://astanahub.com', img: astanaHub, wide: true },
 ])
 
+// В русском и казахском разряды через неразрывный пробел, в английском через запятую
+const patients = computed(() => (store.lang === 'EN' ? '10,000' : '10\u00a0000'))
+
 function scrollToApp() {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   document.getElementById('patient-app')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' })
@@ -26,44 +28,37 @@ function scrollToApp() {
 </script>
 
 <template>
-  <section class="overflow-x-clip bg-white">
-    <div class="wrap pb-[clamp(72px,9vw,120px)] pt-[clamp(36px,5vw,72px)]">
-      <h1 class="t-display max-w-[16ch] lg:max-w-[18ch]">{{ store.t.hero.subtitle }}</h1>
+  <!-- Первый экран по центру; вместе с партнёрами помещается в окно 1280 × 800 -->
+  <section class="hero flex flex-col bg-white">
+    <div class="wrap flex flex-1 flex-col items-center justify-center py-[clamp(40px,6vh,72px)] text-center">
+      <h1 class="hero-title">{{ store.t.hero.subtitle }}</h1>
+      <p class="t-lead t-muted mx-auto mt-5 max-w-[54ch] [text-wrap:pretty] lg:mt-6">{{ store.t.hero.description }}</p>
 
-      <div class="mt-10 lg:mt-16 lg:grid lg:grid-cols-12 lg:gap-x-6">
-        <div class="lg:col-span-4 lg:pt-4">
-          <p class="t-lead">{{ store.t.hero.description }}</p>
-          <div class="mt-8 flex flex-col items-stretch gap-3 sm:flex-row lg:flex-col lg:items-start">
-            <button type="button" class="btn btn-primary" @click="scrollToApp">{{ store.t.hero.downloadApp }}</button>
-            <button type="button" class="btn btn-secondary" @click="store.openDemoModal">{{ store.t.hero.requestDemo }}</button>
-          </div>
-          <dl class="mt-10 border-t border-ink/10 pt-5">
-            <dt class="nums text-[2rem] font-bold leading-none tracking-tight">{{ (10000).toLocaleString(store.lang === 'KZ' ? 'kk-KZ' : store.lang === 'EN' ? 'en-US' : 'ru-RU') }}+</dt>
-            <dd class="t-small t-muted mt-1">{{ store.t.hero.patientsCount }}</dd>
-          </dl>
-          <SiteLink to="/#recommendations" class="link t-small mt-3 inline-flex min-h-[44px] items-center">{{ store.t.recommendations.heroLink }}</SiteLink>
-        </div>
-
-        <!-- Единственный смелый момент: два экрана на плоскости, связь проигрывается один раз -->
-        <div class="mt-12 lg:col-span-8 lg:mt-0">
-          <div class="plane hero-plane">
-            <ScreenPlaceholder class="hero-phone" kind="phone" label="Экран пациента: ответ на ежедневный опрос" size="390 × 844, 2x" />
-            <span class="hero-link" aria-hidden="true" />
-            <ScreenPlaceholder class="hero-desktop" kind="desktop" label="Экран врача: очередь внимания" size="1440 × 900, 2x">
-              <span class="hero-row t-micro">Строка пациента в очереди</span>
-            </ScreenPlaceholder>
-          </div>
-        </div>
+      <div class="mt-8 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row">
+        <button type="button" class="btn btn-primary" @click="scrollToApp">{{ store.t.hero.downloadApp }}</button>
+        <button type="button" class="btn btn-secondary" @click="store.openDemoModal">{{ store.t.hero.requestDemo }}</button>
       </div>
+
+      <!-- Строка доверия -->
+      <ul class="trust mt-8 flex flex-col items-center gap-y-1 sm:flex-row sm:gap-x-0 lg:mt-10">
+        <li class="t-small flex min-h-[44px] items-center gap-1.5 text-ink/64">
+          <strong class="nums font-bold text-ink">{{ patients }}+</strong>
+          <span>{{ store.t.hero.patientsCount }}</span>
+        </li>
+        <li class="trust-sep hidden sm:block" aria-hidden="true" />
+        <li>
+          <SiteLink to="/#recommendations" class="link t-small inline-flex min-h-[44px] items-center">{{ store.t.recommendations.heroLink }}</SiteLink>
+        </li>
+      </ul>
     </div>
 
-    <!-- Партнёры -->
-    <div class="bg-tint">
-      <ul class="wrap grid grid-cols-2 gap-x-4 gap-y-1 py-6 sm:grid-cols-3 lg:grid-cols-5 lg:gap-x-6 lg:py-8">
+    <!-- Партнёры: сразу под строкой доверия -->
+    <div class="border-y border-ink/10 bg-tint">
+      <ul class="wrap grid grid-cols-2 gap-x-4 py-4 sm:grid-cols-3 lg:flex lg:items-center lg:justify-between lg:gap-x-8 lg:py-5">
         <li v-for="p in partners" :key="p.href" :class="p.wide ? 'col-span-2 sm:col-span-1' : ''">
-          <a :href="p.href" target="_blank" rel="noopener noreferrer" class="flex min-h-[56px] items-center gap-3 rounded-[10px] transition-opacity duration-150 hover:opacity-70 active:opacity-50">
-            <img :src="p.img" :alt="p.wide ? p.name : ''" loading="lazy" class="w-auto shrink-0 object-contain" :class="p.wide ? 'h-12' : 'h-10'" />
-            <span v-if="!p.wide" class="t-micro max-w-[18ch] !font-semibold text-ink/64">{{ p.name }}</span>
+          <a :href="p.href" target="_blank" rel="noopener noreferrer" class="partner flex min-h-[56px] items-center gap-3 rounded-[10px]">
+            <img :src="p.img" :alt="p.wide ? p.name : ''" loading="lazy" class="w-auto shrink-0 object-contain" :class="p.wide ? 'h-12 lg:h-14' : 'h-10'" />
+            <span v-if="!p.wide" class="t-micro max-w-[18ch] text-left !font-semibold text-ink/64">{{ p.name }}</span>
           </a>
         </li>
       </ul>
@@ -72,85 +67,37 @@ function scrollToApp() {
 </template>
 
 <style scoped>
-/* До 1024 px: сначала экран пациента, под ним экран врача */
-.hero-plane {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 28px 20px 0;
-  margin-bottom: 44px;
-}
-.hero-phone {
-  width: 54%;
-  max-width: 230px;
-  z-index: 2;
-}
-.hero-desktop {
-  width: 100%;
-  max-width: 560px;
-  margin-top: 36px;
-  margin-bottom: -44px;
-}
-.hero-link {
-  position: absolute;
-  left: 50%;
-  top: calc(28px + min(54%, 230px) * 844 / 390);
-  width: 2px;
-  height: 36px;
-  background: #1b59f8;
-  transform-origin: top;
-  animation: link-grow 500ms 200ms ease-out both;
-}
-.hero-row {
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  top: 14%;
-  display: flex;
-  align-items: center;
-  height: 15%;
-  min-height: 34px;
-  padding-inline: 14px;
-  border-radius: 8px;
-  background: #1b59f8;
-  color: #fff;
-  animation: row-in 500ms 700ms ease-out both;
-}
+/* От 1024 px: окно минус шапка. Уже - по содержимому, иначе на планшете пустота */
 @media (min-width: 1024px) {
-  .hero-plane {
-    display: block;
-    padding: 0 48px 64px 132px;
-    margin: 40px 0 0;
-  }
-  .hero-desktop {
-    max-width: none;
-    margin: 0;
-    top: -40px;
-  }
-  .hero-phone {
-    position: absolute;
-    left: -36px;
-    bottom: -40px;
-    width: 190px;
-  }
-  .hero-link {
-    left: 154px;
-    top: 80px;
-    width: 30px;
-    height: 2px;
-    transform-origin: left;
+  .hero {
+    min-height: calc(100svh - var(--header-h));
   }
 }
-@keyframes link-grow {
-  from {
-    transform: scale(0);
-  }
+/*
+ * 28 px на телефоне, 56 px от 1280. На десктопе русский в три строки.
+ * На телефоне три строки выходят только при 24–26 px, поэтому здесь четыре (см. отчёт)
+ */
+.hero-title {
+  max-width: 22ch;
+  font-size: clamp(1.75rem, 0.983rem + 3.146vw, 3.5rem);
+  font-weight: var(--h-weight);
+  letter-spacing: -0.035em;
+  line-height: 1.06;
+  text-wrap: balance;
 }
-@keyframes row-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
+.trust-sep {
+  width: 1px;
+  height: 20px;
+  margin-inline: 20px;
+  background: rgba(5, 7, 15, 0.16);
+}
+.partner {
+  transition: opacity 160ms ease;
+}
+.partner:hover {
+  opacity: 0.7;
+}
+.partner:active {
+  opacity: 0.5;
 }
 </style>
