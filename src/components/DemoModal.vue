@@ -161,7 +161,7 @@ function handleClose() {
   <Transition name="modal">
     <div
       v-if="store.isDemoModalOpen"
-      class="fixed inset-0 z-50 flex items-center justify-center p-[20px] bg-black/50 backdrop-blur-xs"
+      class="fixed inset-0 z-50 flex items-center justify-center p-[20px] bg-black/50"
       @click.self="handleClose"
     >
       <!-- Стеклянная карточка -->

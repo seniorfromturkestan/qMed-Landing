@@ -63,7 +63,7 @@ onMounted(() => {
         <!-- Левая колонка: фото руководителя -->
         <div class="h-[450px]">
           <img
-            src="../assets/Nurlan-Biimbet.JPG"
+            src="../assets/founder.webp"
             :alt="store.t.founder.name"
             class="object-cover object-[center_35%] w-full h-full"
           />

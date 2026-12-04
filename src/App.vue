@@ -3,7 +3,6 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useHead } from '@unhead/vue'
 import { useAppStore } from './stores/appStore'
-import ScrollProgress from './components/ScrollProgress.vue'
 import AppHeader from './components/AppHeader.vue'
 import AppFooter from './components/AppFooter.vue'
 import DemoModal from './components/DemoModal.vue'
@@ -20,9 +19,6 @@ const hideLayout = computed(() => route.meta.hideLayout === true)
 
 <template>
   <div class="min-h-screen flex flex-col bg-white text-black">
-    <!-- Индикатор прокрутки чтения (над хедером) -->
-    <ScrollProgress v-if="!hideLayout" />
-
     <AppHeader v-if="!hideLayout" />
 
     <main class="flex-1" :class="{ 'pt-[70px]': !hideLayout }">

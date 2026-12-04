@@ -70,7 +70,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <section ref="containerRef" class="relative overflow-hidden bg-gradient-to-br from-primary to-[#3b74ff]">
+  <section id="scenarios" ref="containerRef" class="scroll-mt-[70px] relative overflow-hidden bg-gradient-to-br from-primary to-[#3b74ff]">
     <div class="relative z-10 max-w-[1200px] mx-auto px-5 py-20 md:py-32">
       <h2 class="text-3xl md:text-5xl font-bold text-center text-white mb-4">
         {{ store.t.stats.title }}

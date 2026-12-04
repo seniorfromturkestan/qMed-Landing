@@ -5,7 +5,6 @@ import CertificatesView from '../views/CertificatesView.vue'
 import NewsListView from '../views/NewsListView.vue'
 import NewsArticleView from '../views/NewsArticleView.vue'
 import { certificates } from '../data/certificates'
-import { revealInViewport } from '../directives/reveal'
 
 const certificateRoutes = certificates.map((c) => ({
   path: `/${c.id}`,
@@ -42,6 +41,8 @@ const routes = [
     meta: { hideLayout: true },
   },
   ...certificateRoutes,
+  // Неизвестный адрес: на главную (отдельной страницы 404 нет)
+  { path: '/:pathMatch(.*)*', redirect: '/' },
 ]
 
 // Скролл наверх при смене маршрута, сохраняя позицию при «назад».
@@ -59,7 +60,3 @@ export const router = createRouter({
   },
 })
 
-// После перехода (в т.ч. к якорю) показываем элементы, уже попавшие во viewport
-router.afterEach(() => {
-  setTimeout(revealInViewport, 200)
-})

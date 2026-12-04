@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useAppStore } from '../stores/appStore'
 import SiteLink from './SiteLink.vue'
+import StoreBadges from './StoreBadges.vue'
 
 const store = useAppStore()
 
@@ -75,47 +76,7 @@ function requestDemo() {
         <p class="text-lg font-semibold text-black">
           {{ store.lang === 'KZ' ? 'Қосымшаны орнатыңыз' : store.lang === 'EN' ? 'Install the app' : 'Установите приложение' }}
         </p>
-        <div class="mt-4 flex max-w-[520px] flex-wrap items-center justify-center gap-3">
-          <a
-            href="https://apps.apple.com/kz/app/qmed-ai/id6760441163"
-            target="_blank"
-            rel="noopener noreferrer"
-            :aria-label="store.t.a11y.download + 'App Store'"
-            class="inline-block transition duration-300 hover:opacity-80"
-          >
-            <img
-              src="https://upload.wikimedia.org/wikipedia/commons/3/3c/Download_on_the_App_Store_Badge.svg"
-              alt="App Store"
-              class="h-10 w-auto object-contain"
-            />
-          </a>
-          <a
-            href="https://play.google.com/store/apps/details?id=com.qmed.patient"
-            target="_blank"
-            rel="noopener noreferrer"
-            :aria-label="store.t.a11y.download + 'Google Play'"
-            class="inline-block transition duration-300 hover:opacity-80"
-          >
-            <img
-              src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg"
-              alt="Google Play"
-              class="h-10 w-auto object-contain"
-            />
-          </a>
-          <a
-            href="https://appgallery.huawei.com/app/C117401695"
-            target="_blank"
-            rel="noopener noreferrer"
-            :aria-label="store.t.a11y.download + 'AppGallery'"
-            class="inline-block transition duration-300 hover:opacity-80"
-          >
-            <img
-              src="https://consumer-img.huawei.com/content/dam/huawei-cbg-site/common/campaign/emui91/images/Badge-Black.png"
-              alt="AppGallery"
-              class="h-10 w-auto object-contain"
-            />
-          </a>
-        </div>
+        <StoreBadges class="mt-4 max-w-[520px] justify-center" />
       </div>
 
       <!-- Контакты -->
