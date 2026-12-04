@@ -11,13 +11,13 @@ const docs = computed(() => trustDocuments.map((d) => ({ ...d, ...t.value.docume
 
 <template>
   <section id="trust" class="wrap section">
-    <div class="lg:grid lg:grid-cols-12 lg:gap-x-6">
+    <div v-reveal class="lg:grid lg:grid-cols-12 lg:gap-x-6">
       <h2 class="t-h2 lg:col-span-6">{{ t.title }}{{ t.titleSpan }}</h2>
       <p class="t-lead t-muted mt-3 lg:col-span-5 lg:col-start-8 lg:mt-2">{{ t.subtitle }}</p>
     </div>
 
     <!-- Реестр: документ, номер и дата, статус. Строка кликабельна, если есть ссылка -->
-    <ul class="mt-10 border-t border-ink/10 lg:mt-14">
+    <ul v-reveal.group class="mt-10 border-t border-ink/10 lg:mt-14">
       <li v-for="d in docs" :key="d.id" class="border-b border-ink/10">
         <component
           :is="d.href ? 'a' : 'div'"
@@ -47,7 +47,7 @@ const docs = computed(() => trustDocuments.map((d) => ({ ...d, ...t.value.docume
         </component>
       </li>
     </ul>
-    <p class="t-small t-muted mt-6">{{ t.note }}</p>
+    <p v-reveal class="t-small t-muted mt-6">{{ t.note }}</p>
   </section>
 </template>
 

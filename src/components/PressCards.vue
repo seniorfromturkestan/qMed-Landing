@@ -16,7 +16,7 @@ const items = computed(() =>
 
 <template>
   <!-- 4 в ряд на десктопе, 2 на планшете, 1 на телефоне. Вся карточка - ссылка -->
-  <ul class="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+  <ul v-reveal.group class="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
     <li v-for="item in items" :key="item.id">
       <a :href="item.href" target="_blank" rel="noopener noreferrer" class="press-card block h-full rounded-[20px] bg-white p-3">
         <span class="block aspect-[16/10] overflow-hidden rounded-[14px] bg-[#eef3ff]">

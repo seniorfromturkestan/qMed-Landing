@@ -33,36 +33,35 @@ const submitError = ref('')
 const isSubmitted = ref(false)
 const submittedData = ref<{ organization: string; role: string; phone: string; context: string } | null>(null)
 
-function formatPhone(value: string) {
-  if (!value) return ''
+/**
+ * Маска +7 (XXX) XXX-XX-XX.
+ * Первая 7 или 8 в пустом поле - код страны: показываем «+7 (», дальше цифры идут в номер.
+ * Вставка: 8 701…, +7 701…, 7 701… и 701… (10 цифр без кода) дают один и тот же номер.
+ */
+function formatPhone(value: string, deleting: boolean) {
   const digits = value.replace(/\D/g, '')
   if (!digits) return ''
-
-  if ((digits === '7' || digits === '8') && (value === '+' || value === '+7' || value === '8' || value.length <= 2)) {
-    return ''
-  }
-
-  const normalized = digits.replace(/^8/, '7').slice(0, 11)
-
-  let result = '+7'
-  if (normalized.length > 1) {
-    result += ` (${normalized.slice(1, 4)}`
-  }
-  if (normalized.length > 4) {
-    result += `) ${normalized.slice(4, 7)}`
-  }
-  if (normalized.length > 7) {
-    result += `-${normalized.slice(7, 9)}`
-  }
-  if (normalized.length > 9) {
-    result += `-${normalized.slice(9, 11)}`
-  }
-  return result
+  let local: string
+  if (value.trim().startsWith('+')) local = digits.slice(1) // код уже стоит
+  else if (digits.length === 10) local = digits // номер без кода
+  else if (/^[78]/.test(digits)) local = digits.slice(1) // начали с 7 или 8
+  else local = digits
+  local = local.slice(0, 10)
+  // Стираем назад и цифр номера не осталось - очищаем поле целиком, иначе «+7 (» не стереть
+  if (!local) return deleting ? '' : '+7 ('
+  let out = `+7 (${local.slice(0, 3)}`
+  if (local.length > 3) out += `) ${local.slice(3, 6)}`
+  if (local.length > 6) out += `-${local.slice(6, 8)}`
+  if (local.length > 8) out += `-${local.slice(8, 10)}`
+  return out
 }
 
 function onPhoneInput(e: Event) {
   const input = e.target as HTMLInputElement
-  form.phone = formatPhone(input.value)
+  const deleting = (e as InputEvent).inputType?.startsWith('delete') ?? false
+  form.phone = formatPhone(input.value, deleting)
+  // Поле показывает ровно отформатированное значение, даже если оно не изменилось (ввели букву)
+  input.value = form.phone
 }
 
 async function submit() {
@@ -193,15 +192,15 @@ function handleClose() {
           <!-- Подпись стоит над полем и не исчезает при вводе -->
           <label class="field">
             <span>{{ tModal.namePlaceholder }}</span>
-            <input v-model="form.name" type="text" required autocomplete="name" />
+            <input v-model="form.name" type="text" required autocomplete="name" :placeholder="form.role === 'clinic' ? tModal.nameExampleClinic : tModal.nameExamplePatient" />
           </label>
           <label class="field">
             <span>{{ tModal.phonePlaceholder }}</span>
-            <input v-model="form.phone" type="tel" required autocomplete="tel" inputmode="tel" @input="onPhoneInput" />
+            <input :value="form.phone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="+7 (700) 000-00-00" @input="onPhoneInput" />
           </label>
           <label class="field">
             <span>{{ tModal.contextPlaceholder }}</span>
-            <textarea v-model="form.context" rows="3" class="resize-none" />
+            <textarea v-model="form.context" rows="3" class="resize-none" :placeholder="tModal.contextExample" />
           </label>
 
           <label class="flex min-h-[44px] cursor-pointer items-start gap-3 text-[13px] leading-relaxed text-ink/64">

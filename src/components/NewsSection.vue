@@ -9,8 +9,10 @@ const store = useAppStore()
   <!-- «СМИ о qMed AI»: светлая секция, белые карточки сеткой на всю ширину -->
   <section id="press" class="press section bg-tint">
     <div class="wrap">
-      <h2 class="t-h2">{{ store.t.news.title }}qMed AI</h2>
-      <p class="t-lead t-muted mt-3">{{ store.t.news.subtitle }}</p>
+      <div v-reveal>
+        <h2 class="t-h2">{{ store.t.news.title }}qMed AI</h2>
+        <p class="t-lead t-muted mt-3">{{ store.t.news.subtitle }}</p>
+      </div>
       <PressCards class="mt-10 lg:mt-14" />
     </div>
   </section>

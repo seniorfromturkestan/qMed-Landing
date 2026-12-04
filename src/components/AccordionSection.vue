@@ -15,9 +15,9 @@ function toggle(id: number) {
 <template>
   <section id="faq" class="wrap section">
     <div class="lg:grid lg:grid-cols-12 lg:gap-x-6">
-      <h2 class="t-h2 lg:col-span-4">{{ store.t.faq.title }}</h2>
+      <h2 v-reveal class="t-h2 lg:col-span-4">{{ store.t.faq.title }}</h2>
 
-      <div class="mt-8 border-t border-ink/10 lg:col-span-7 lg:col-start-6 lg:mt-0">
+      <div v-reveal="80" class="mt-8 border-t border-ink/10 lg:col-span-7 lg:col-start-6 lg:mt-0">
         <div v-for="item in items" :key="item.id" class="border-b border-ink/10">
           <h3>
             <button

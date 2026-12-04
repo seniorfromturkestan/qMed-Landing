@@ -185,7 +185,7 @@ watch(() => store.lang, () => nextTick(placeStart))
 <template>
   <section id="team" ref="section" class="section overflow-x-clip" @focusin="onFocusIn" @focusout="onFocusOut">
     <div class="wrap">
-      <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-6">
+      <div v-reveal class="flex flex-wrap items-end justify-between gap-x-6 gap-y-6">
         <div ref="anchor" class="max-w-[720px]">
           <h2 class="t-h2">{{ t.title }}{{ t.titleSpan }}{{ t.titleEnd }}</h2>
           <p class="t-lead t-muted mt-3">{{ t.subtitle }}</p>
@@ -204,6 +204,7 @@ watch(() => store.lang, () => nextTick(placeStart))
     <!-- Лента на всю ширину окна -->
     <ul
       ref="scroller"
+      v-reveal.group
       class="ribbon scrollbar-none mt-10 lg:mt-14"
       tabindex="0"
       :aria-label="t.title + t.titleSpan + t.titleEnd"

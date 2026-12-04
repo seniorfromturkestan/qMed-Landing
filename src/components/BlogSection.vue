@@ -31,7 +31,7 @@ onBeforeUnmount(() => controller?.abort())
   <!-- Новостей нет или запрос упал - блок не показываем -->
   <section v-if="latest.length" id="news" class="section bg-tint">
     <div class="wrap">
-      <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-5">
+      <div v-reveal class="flex flex-wrap items-end justify-between gap-x-6 gap-y-5">
         <div>
           <h2 class="t-h2">{{ store.t.blog.title }}qMed AI{{ store.t.blog.titleEnd }}</h2>
           <p class="t-lead t-muted mt-3">{{ store.t.blog.subtitle }}</p>
@@ -40,7 +40,7 @@ onBeforeUnmount(() => controller?.abort())
       </div>
 
       <!-- Сетка из трёх карточек одного размера; при двух новостях третья ячейка просто пустая -->
-      <div class="mt-10 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:mt-14 lg:grid-cols-3">
+      <div v-reveal.group class="mt-10 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:mt-14 lg:grid-cols-3">
         <NewsCard v-for="item in latest" :key="item.slug" :item="item" />
       </div>
     </div>

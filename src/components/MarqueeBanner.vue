@@ -9,7 +9,7 @@ const items = computed(() => store.t.marquee.split('•').map((s) => s.trim()).f
 
 <template>
   <section class="wrap pt-[clamp(40px,6vw,72px)]">
-    <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
+    <ul v-reveal.group class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
       <li v-for="(item, i) in items" :key="item" class="thesis">
         <span class="ico" aria-hidden="true">
           <!-- самоконтроль: телефон с галочкой -->

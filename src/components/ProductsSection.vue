@@ -101,17 +101,18 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section id="features" class="section bg-tint">
+  <!-- Низ секции без отступа: голубой фон кончается по низу рамки телефона, пустой полосы над «Безопасностью» нет -->
+  <section id="features" class="section bg-tint !pb-0">
     <div class="wrap flex flex-col gap-[clamp(64px,9vw,120px)]">
       <!-- Платформа для врача: текст узкой колонкой, экран широкий -->
       <div id="platform" class="grid-12 items-center gap-y-8">
-        <div class="col-span-4 md:col-span-4">
+        <div v-reveal class="col-span-4 md:col-span-4">
           <h2 class="t-h2">{{ store.t.products.doctorTitle }}{{ store.t.products.doctorSpan }}</h2>
           <p class="t-body t-muted mt-5">{{ store.t.products.doctorText }}</p>
           <button type="button" class="btn btn-primary mt-8" @click="store.openDemoModal">{{ store.t.products.doctorBtn }}</button>
         </div>
         <div class="col-span-4 md:col-span-8">
-          <figure class="frame">
+          <figure v-reveal="80" class="frame">
             <div class="screen aspect-video">
               <video
                 :ref="doctor.setEl"
@@ -143,7 +144,7 @@ onBeforeUnmount(() => {
       <!-- Приложение для пациента: зеркально, экран слева -->
       <div id="patient-app" class="grid-12 items-center gap-y-8">
         <div class="order-2 col-span-4 flex justify-center md:order-1 md:col-span-5 md:justify-start md:pl-[8%]">
-          <figure class="frame frame-phone w-full max-w-[320px]">
+          <figure v-reveal="80" class="frame frame-phone w-full max-w-[320px]">
             <div class="screen aspect-[9/16]">
               <video
                 :ref="patient.setEl"
@@ -170,7 +171,7 @@ onBeforeUnmount(() => {
             </div>
           </figure>
         </div>
-        <div class="order-1 col-span-4 md:order-2 md:col-span-6 md:col-start-7">
+        <div v-reveal class="order-1 col-span-4 md:order-2 md:col-span-6 md:col-start-7">
           <h2 class="t-h2">{{ store.t.products.patientTitle }}{{ store.t.products.patientSpan }}</h2>
           <p class="t-body t-muted mt-5">{{ store.t.products.patientText }}</p>
           <StoreBadges class="mt-8" />

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useAppStore } from '../stores/appStore'
+import CountUp from './CountUp.vue'
 
 const store = useAppStore()
 
@@ -21,10 +22,12 @@ const chain = computed(() => (parts.value[1] ?? '').replace(/\.\s*$/, '').split(
   <section id="scenarios" class="wrap section">
     <div class="lg:grid lg:grid-cols-12 lg:items-start lg:gap-x-6">
       <div class="lg:col-span-5">
-        <h2 class="t-h2">{{ store.t.stats.title }}</h2>
-        <p class="t-body t-muted mt-4">{{ intro }}</p>
+        <div v-reveal>
+          <h2 class="t-h2">{{ store.t.stats.title }}</h2>
+          <p class="t-body t-muted mt-4">{{ intro }}</p>
+        </div>
         <!-- Шаги: синие кружки с номерами, линия между ними -->
-        <ol v-if="chain.length" class="mt-8">
+        <ol v-if="chain.length" v-reveal.group class="mt-8">
           <li v-for="(c, i) in chain" :key="c" class="step">
             <span class="dot nums" aria-hidden="true">{{ i + 1 }}</span>
             <span class="text-[1.0625rem] font-semibold">{{ c }}</span>
@@ -32,9 +35,9 @@ const chain = computed(() => (parts.value[1] ?? '').replace(/\.\s*$/, '').split(
         </ol>
       </div>
       <!-- Четыре числа плитками 2 × 2: первая синяя, остальные бледно-голубые -->
-      <dl class="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:col-span-7 lg:mt-0">
+      <dl v-reveal.group class="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:col-span-7 lg:mt-0">
         <div v-for="(s, i) in stats" :key="s.n" class="tile" :class="{ 'tile-blue': i === 0 }">
-          <dt class="num nums">{{ s.n }}</dt>
+          <dt class="num nums"><CountUp :value="s.n" /></dt>
           <dd class="t-body tile-text mt-3">{{ s.t }}</dd>
         </div>
       </dl>

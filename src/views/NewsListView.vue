@@ -98,7 +98,7 @@ const moreSkeletons = computed(() => (loadingMore.value ? Math.min(MORE_STEP, to
       <span aria-hidden="true">/</span>
       <span class="px-1">{{ store.t.blog.crumb }}</span>
     </nav>
-    <div class="mt-4 lg:grid lg:grid-cols-12 lg:items-end lg:gap-x-6">
+    <div v-reveal class="mt-4 lg:grid lg:grid-cols-12 lg:items-end lg:gap-x-6">
       <h1 class="t-display lg:col-span-7">{{ store.t.blog.title }}qMed AI{{ store.t.blog.titleEnd }}</h1>
       <p class="t-lead t-muted mt-4 lg:col-span-4 lg:col-start-9 lg:mt-0 lg:pb-2">{{ store.t.blog.subtitle }}</p>
     </div>
@@ -119,10 +119,10 @@ const moreSkeletons = computed(() => (loadingMore.value ? Math.min(MORE_STEP, to
 
     <template v-else>
       <!-- Главная новость: самая свежая -->
-      <NewsCard v-if="featured" :key="featured.slug" :item="featured" featured class="mt-12 lg:mt-16" />
+      <NewsCard v-if="featured" :key="featured.slug" v-reveal="80" :item="featured" featured class="mt-12 lg:mt-16" />
 
       <!-- Остальные -->
-      <div v-if="rest.length || moreSkeletons" class="mt-12 grid gap-x-6 gap-y-10 border-t border-ink/10 pt-12 sm:grid-cols-2 lg:grid-cols-3">
+      <div v-if="rest.length || moreSkeletons" v-reveal.group class="mt-12 grid gap-x-6 gap-y-10 border-t border-ink/10 pt-12 sm:grid-cols-2 lg:grid-cols-3">
         <NewsCard v-for="item in rest" :key="item.slug" :item="item" />
         <NewsCardSkeleton v-for="n in moreSkeletons" :key="`more-${n}`" />
       </div>

@@ -81,14 +81,14 @@ onUnmounted(unlock)
 <template>
   <section id="recommendations" class="section">
     <div class="wrap">
-      <div class="lg:grid lg:grid-cols-12 lg:gap-x-6">
+      <div v-reveal class="lg:grid lg:grid-cols-12 lg:gap-x-6">
         <h2 class="t-h2 lg:col-span-6">{{ t.title }}{{ t.titleSpan }}</h2>
         <p class="t-lead t-muted mt-3 lg:col-span-5 lg:col-start-8 lg:mt-2">{{ t.subtitle }}</p>
       </div>
 
       <!-- «1 + 3»: слева три письма строками, справа письмо с измеримым результатом -->
       <div class="mt-10 lg:mt-14 lg:grid lg:grid-cols-12 lg:gap-x-6">
-        <article v-if="lead" class="lead-letter p-6 sm:p-10 lg:order-2 lg:col-span-7">
+        <article v-if="lead" v-reveal="80" class="lead-letter p-6 sm:p-10 lg:order-2 lg:col-span-7">
           <p v-if="lead.l.fact" class="t-h3 nums">{{ lead.l.fact }}</p>
           <blockquote class="quote mt-4">{{ lead.l.quote }}</blockquote>
           <p v-if="lead.l.translated" class="t-small mt-2">{{ t.translated }}</p>
@@ -102,7 +102,7 @@ onUnmounted(unlock)
           </div>
         </article>
 
-        <ul class="mt-4 flex flex-col gap-3 lg:order-1 lg:col-span-5 lg:mt-0 lg:pr-2">
+        <ul v-reveal.group class="mt-4 flex flex-col gap-3 lg:order-1 lg:col-span-5 lg:mt-0 lg:pr-2">
           <li v-for="r in rest" :key="r.l.id" class="flex gap-4 rounded-card border border-ink/10 bg-white p-4">
             <img :src="r.l.versions[0].thumb" alt="" width="480" height="660" loading="lazy" class="h-[76px] w-[55px] shrink-0 rounded-[3px] border border-ink/10 object-cover object-top" />
             <div class="min-w-0">

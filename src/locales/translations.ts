@@ -155,6 +155,10 @@ export interface TranslationSchema {
     namePlaceholder: string
     phonePlaceholder: string
     contextPlaceholder: string
+    /** Примеры внутри полей */
+    nameExampleClinic: string
+    nameExamplePatient: string
+    contextExample: string
     consentText: string
     submitBtn: string
     submitting: string
@@ -362,6 +366,9 @@ export const translations: Record<Language, TranslationSchema> = {
       namePlaceholder: 'Организация / ФИО',
       phonePlaceholder: 'Телефон',
       contextPlaceholder: 'Кратко: кто вы и какой вопрос хотите обсудить',
+      nameExampleClinic: 'Например: Городская поликлиника №21',
+      nameExamplePatient: 'Например: Айгерим Сапарова',
+      contextExample: 'Например: хотим подключить пациентов с АГ на участке',
       consentText: 'Нажимая кнопку, я даю согласие на сбор и обработку персональных данных',
       submitBtn: 'Отправить запрос',
       submitting: 'Отправка...',
@@ -567,6 +574,9 @@ export const translations: Record<Language, TranslationSchema> = {
       namePlaceholder: 'Ұйым / Т.А.Ә.',
       phonePlaceholder: 'Телефон',
       contextPlaceholder: 'Қысқаша: сіз кемсіз және қандай сұрақты талқылағыңыз келеді',
+      nameExampleClinic: 'Мысалы: №21 қалалық емхана',
+      nameExamplePatient: 'Мысалы: Айгерім Сапарова',
+      contextExample: 'Мысалы: учаскедегі АГ бар пациенттерді қосқымыз келеді',
       consentText: 'Түймені басу арқылы мен жеке деректерді жинауға және өңдеуге келісім беремін',
       submitBtn: 'Сұранымды жіберу',
       submitting: 'Жіберілуде...',
@@ -772,6 +782,9 @@ export const translations: Record<Language, TranslationSchema> = {
       namePlaceholder: 'Organization / Full Name',
       phonePlaceholder: 'Phone number',
       contextPlaceholder: 'Briefly: who you are and what you would like to discuss',
+      nameExampleClinic: 'For example: City Polyclinic No. 21',
+      nameExamplePatient: 'For example: Aigerim Saparova',
+      contextExample: 'For example: we want to enrol patients with hypertension',
       consentText: 'By clicking the button, I consent to the collection and processing of personal data',
       submitBtn: 'Send request',
       submitting: 'Sending...',

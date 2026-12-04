@@ -113,19 +113,19 @@ async function copyLink() {
     </nav>
 
     <template v-if="article">
-      <header class="mt-4 lg:grid lg:grid-cols-12 lg:gap-x-6">
+      <header v-reveal class="mt-4 lg:grid lg:grid-cols-12 lg:gap-x-6">
         <h1 class="article-title lg:col-span-9">{{ article.title }}</h1>
         <time :datetime="article.published_at" class="t-small t-muted nums mt-5 block lg:col-span-9">{{ date }}</time>
       </header>
 
       <!-- Обложка: та же пропорция 3:2, что на карточках -->
-      <div v-if="article.cover_image_url" class="mt-8 aspect-[3/2] overflow-hidden rounded-plane bg-ink/[0.06] lg:mt-12 lg:w-[83.333%]">
+      <div v-if="article.cover_image_url" v-reveal="80" class="mt-8 aspect-[3/2] overflow-hidden rounded-plane bg-ink/[0.06] lg:mt-12 lg:w-[83.333%]">
         <img :src="article.cover_image_url" :alt="article.title" class="h-full w-full object-cover" />
       </div>
 
       <!-- Текст: колонка чтения 720 px со сдвигом от левого края -->
       <div class="lg:grid lg:grid-cols-12 lg:gap-x-6">
-        <div class="lg:col-span-8 lg:col-start-3">
+        <div v-reveal="160" class="lg:col-span-8 lg:col-start-3">
           <MarkdownContent class="max-w-read py-10 lg:py-14" :source="article.content" />
 
           <div class="max-w-read border-t border-ink/10 pt-6">
@@ -158,8 +158,8 @@ async function copyLink() {
   <!-- Другие новости -->
   <section v-if="article && others.length" class="section bg-tint">
     <div class="wrap">
-      <h2 class="t-h2">{{ store.t.blog.other }}{{ store.t.blog.otherSpan }}</h2>
-      <div class="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+      <h2 v-reveal class="t-h2">{{ store.t.blog.other }}{{ store.t.blog.otherSpan }}</h2>
+      <div v-reveal.group class="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
         <NewsCard v-for="item in others" :key="item.slug" :item="item" />
       </div>
     </div>
