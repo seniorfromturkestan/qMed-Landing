@@ -1,4 +1,4 @@
-/api/public/* https://qmedback.qbots.kz/public/:splat 200
+/api/public/* https://back.dev.k12.kz/public/:splat 200
 
 https://qmed.kz/* https://qmedai.kz/:splat 301!
 http://qmed.kz/* https://qmedai.kz/:splat 301!
