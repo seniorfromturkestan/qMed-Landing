@@ -133,7 +133,13 @@ export interface TranslationSchema {
     confirmed: string
     note: string
     since: string
-    documents: Record<'ib' | 'registry' | 'copyright' | 'ktp', { title: string; description: string }>
+    validUntil: string
+    openDocument: string
+    download: string
+    openNewTab: string
+    zoomIn: string
+    zoomOut: string
+    documents: Record<'ib' | 'registry' | 'copyright' | 'ktp' | 'aifc' | 'astanaHub', { title: string; description: string }>
   }
   contactBanner: {
     title: string
@@ -320,7 +326,7 @@ export const translations: Record<Language, TranslationSchema> = {
       zoomOut: 'Уменьшить',
       prev: 'Предыдущее письмо',
       next: 'Следующее письмо',
-      heroLink: 'Нас рекомендуют 4 медорганизации',
+      heroLink: 'Нас рекомендуют медорганизации',
       pagesShort: 'стр.',
     },
     team: {
@@ -339,12 +345,20 @@ export const translations: Record<Language, TranslationSchema> = {
       number: '№',
       confirmed: 'Подтверждено',
       since: 'В реестре с {date}',
+      validUntil: 'Срок до {date}',
+      openDocument: 'Открыть документ',
+      download: 'Скачать',
+      openNewTab: 'Открыть в новой вкладке',
+      zoomIn: 'Увеличить',
+      zoomOut: 'Уменьшить',
       note: 'Данные пациентов обрабатываются в соответствии с законодательством РК о персональных данных и информационной безопасности.',
       documents: {
         ib: { title: 'Сертификат информационной безопасности', description: 'Испытания на соответствие требованиям информационной безопасности пройдены' },
         registry: { title: 'Реестр доверенных цифровых объектов', description: 'qMed AI включён в реестр доверенных цифровых объектов' },
         copyright: { title: 'Авторское право на платформу', description: 'Свидетельство о государственной регистрации прав на объект авторского права' },
         ktp: { title: 'Реестр казахстанских товаропроизводителей', description: 'Программное обеспечение qMed AI включено в реестр. Доля внутристрановой ценности (ДВЦ) - 100%' },
+        aifc: { title: 'Регистрация в МФЦА (AIFC)', description: 'Частная компания qMed AI Group Ltd. зарегистрирована в Международном финансовом центре «Астана»' },
+        astanaHub: { title: 'Резидентство Astana Hub', description: 'Свидетельство о регистрации участника технопарка «Астана Хаб» (ТОО «qBots»)' },
       },
     },
     contactBanner: {
@@ -528,7 +542,7 @@ export const translations: Record<Language, TranslationSchema> = {
       zoomOut: 'Кішірейту',
       prev: 'Алдыңғы хат',
       next: 'Келесі хат',
-      heroLink: 'Бізді 4 медициналық ұйым ұсынады',
+      heroLink: 'Бізді ұсынатын медициналық ұйымдар',
       pagesShort: 'бет',
     },
     team: {
@@ -547,12 +561,20 @@ export const translations: Record<Language, TranslationSchema> = {
       number: '№',
       confirmed: 'Расталды',
       since: 'Тізілімде: {date} бастап',
+      validUntil: '{date} дейін жарамды',
+      openDocument: 'Құжатты ашу',
+      download: 'Жүктеп алу',
+      openNewTab: 'Жаңа қойындыда ашу',
+      zoomIn: 'Үлкейту',
+      zoomOut: 'Кішірейту',
       note: 'Пациенттердің деректері ҚР дербес деректер және ақпараттық қауіпсіздік туралы заңнамасына сәйкес өңделеді.',
       documents: {
         ib: { title: 'Ақпараттық қауіпсіздік сертификаты', description: 'Ақпараттық қауіпсіздік талаптарына сәйкестік сынақтарынан өтті' },
         registry: { title: 'Сенімді цифрлық объектілер тізілімі', description: 'qMed AI сенімді цифрлық объектілер тізіліміне енгізілген' },
         copyright: { title: 'Платформаға авторлық құқық', description: 'Авторлық құқық объектісіне құқықтарды мемлекеттік тіркеу туралы куәлік' },
         ktp: { title: 'Қазақстандық тауар өндірушілер тізілімі', description: 'qMed AI бағдарламалық жасақтамасы тізілімге енгізілген. Елішілік құндылық үлесі - 100%' },
+        aifc: { title: 'АХҚО-да (AIFC) тіркелу', description: 'qMed AI Group Ltd. жеке компаниясы «Астана» халықаралық қаржы орталығында тіркелген' },
+        astanaHub: { title: 'Astana Hub резиденттігі', description: '«Астана Хаб» технопаркінің қатысушысын тіркеу туралы куәлік («qBots» ЖШС)' },
       },
     },
     contactBanner: {
@@ -736,7 +758,7 @@ export const translations: Record<Language, TranslationSchema> = {
       zoomOut: 'Zoom out',
       prev: 'Previous letter',
       next: 'Next letter',
-      heroLink: 'Recommended by 4 healthcare organizations',
+      heroLink: 'Recommended by healthcare organizations',
       pagesShort: 'pages',
     },
     team: {
@@ -755,12 +777,20 @@ export const translations: Record<Language, TranslationSchema> = {
       number: 'No.',
       confirmed: 'Verified',
       since: 'Listed since {date}',
+      validUntil: 'Valid until {date}',
+      openDocument: 'View document',
+      download: 'Download',
+      openNewTab: 'Open in new tab',
+      zoomIn: 'Zoom in',
+      zoomOut: 'Zoom out',
       note: 'Patient data is processed in line with Kazakhstan’s personal data and information security legislation.',
       documents: {
         ib: { title: 'Information security certificate', description: 'Passed information security compliance testing' },
         registry: { title: 'Registry of trusted digital objects', description: 'qMed AI is listed in the registry of trusted digital objects' },
         copyright: { title: 'Platform copyright', description: 'Certificate of state registration of copyright' },
         ktp: { title: 'Register of Kazakhstani manufacturers', description: 'qMed AI software is listed in the register. In-country value share: 100%' },
+        aifc: { title: 'AIFC registration', description: 'Private company qMed AI Group Ltd. is registered in the Astana International Financial Centre' },
+        astanaHub: { title: 'Astana Hub residency', description: 'Certificate of registration as a participant of Astana Hub technopark (qBots LLP)' },
       },
     },
     contactBanner: {
