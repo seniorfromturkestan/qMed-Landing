@@ -5,7 +5,7 @@ import { press } from '../data/press'
 
 const store = useAppStore()
 
-// Карточки публикаций СМИ: заголовок берётся из переводов по id
+// Публикации СМИ: заголовок берётся из переводов по id
 const items = computed(() =>
   press.map((item) => ({
     ...item,
@@ -15,27 +15,50 @@ const items = computed(() =>
 </script>
 
 <template>
-  <div class="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 -mx-5 px-5 scrollbar-none sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-5 sm:mx-0 sm:px-0 sm:pb-0">
-    <a
-      v-for="(item, i) in items"
-      :key="item.id"
-      v-reveal="i * 70"
-      :href="item.href"
-      target="_blank"
-      rel="noopener noreferrer"
-      class="reveal relative overflow-hidden rounded-[16px] aspect-[4/5] group cursor-pointer shadow-[0_15px_40px_rgba(0,0,0,0.10)] transition-all duration-500 ease-out hover:-translate-y-2 hover:shadow-[0_30px_60px_rgba(27,89,248,0.25)] w-[82vw] max-w-[320px] shrink-0 snap-center sm:w-auto sm:max-w-none"
-    >
-      <img
-        :src="item.image"
-        :alt="item.title"
-        loading="lazy"
-        class="object-cover w-full h-full group-hover:scale-110 transition-transform duration-700 ease-out"
-      />
-      <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent z-10" />
-      <div class="absolute inset-x-4 bottom-4 z-20 text-white">
-        <span class="inline-block rounded-full bg-white/20 text-xs font-medium px-3 py-1 mb-2">{{ item.source }}</span>
-        <p class="text-sm md:text-base font-medium leading-snug">{{ item.title }}</p>
-      </div>
-    </a>
-  </div>
+  <!-- 4 в ряд на десктопе, 2 на планшете, 1 на телефоне. Вся карточка - ссылка -->
+  <ul v-reveal.group class="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+    <li v-for="item in items" :key="item.id">
+      <a :href="item.href" target="_blank" rel="noopener noreferrer" class="press-card block h-full rounded-[20px] bg-white p-3">
+        <span class="block aspect-[16/10] overflow-hidden rounded-[14px] bg-[#eef3ff]">
+          <img :src="item.image" alt="" width="480" height="300" loading="lazy" class="press-img h-full w-full object-cover" />
+        </span>
+        <span class="block px-2 pb-3 pt-4">
+          <span class="t-small t-muted block">{{ item.source }}</span>
+          <span class="press-title mt-1 block">{{ item.title }}</span>
+        </span>
+      </a>
+    </li>
+  </ul>
 </template>
+
+<style scoped>
+.press-card {
+  border: 1px solid transparent;
+  transition: border-color 160ms ease;
+}
+.press-card:hover {
+  border-color: #1b59f8;
+}
+.press-card:focus-visible {
+  outline-offset: 4px;
+}
+.press-img {
+  transition: transform 200ms ease;
+}
+.press-title {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+  transition: color 160ms ease;
+}
+.press-card:hover .press-img {
+  transform: scale(1.03);
+}
+.press-card:hover .press-title {
+  color: #1b59f8;
+}
+.press-card:active .press-title {
+  color: #0b2d8a;
+}
+</style>

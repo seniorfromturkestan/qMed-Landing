@@ -1,259 +1,259 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useAppStore } from '../stores/appStore'
 import SiteLink from './SiteLink.vue'
+import CountUp from './CountUp.vue'
+import HeroFlow from './HeroFlow.vue'
+import minzdrav from '../assets/partners/minzdrav.webp'
+import cardio from '../assets/partners/cardio-ass.webp'
+import rphc from '../assets/partners/rphc.webp'
+import kaznmu from '../assets/partners/kaznmu.webp'
+import astanaHub from '../assets/partners/astana-hub.webp'
 
 const store = useAppStore()
 
-// Слова для эффекта печатной машинки
-const words = computed(() => store.t.hero.words)
+const partners = computed(() => [
+  { name: store.t.hero.grants.healthMinistry, href: 'https://www.gov.kz/memleket/entities/dsm', img: minzdrav },
+  { name: store.t.hero.grants.cardioAssoc, href: 'https://cardio-assoc.kz/', img: cardio },
+  { name: store.t.hero.grants.rphc, href: 'https://pmsp-almaly.kz/', img: rphc },
+  { name: store.t.hero.grants.asfendiyarov, href: 'https://kaznmu.edu.kz', img: kaznmu },
+  { name: 'Astana Hub', href: 'https://astanahub.com', img: astanaHub, wide: true },
+])
 
-const typed = ref('')
-let wordIndex = 0
-let charIndex = 0
-let isDeleting = false
-let timer: ReturnType<typeof setTimeout> | undefined
+// В русском и казахском разряды через неразрывный пробел, в английском через запятую
+const patients = computed(() => (store.lang === 'EN' ? '10,000' : '10\u00a0000'))
 
-const TYPE_SPEED = 120
-const DELETE_SPEED = 60
-const PAUSE_AFTER_TYPE = 1800
-const PAUSE_AFTER_DELETE = 400
-
-function tick() {
-  const currentList = words.value
-  const current = currentList[wordIndex % currentList.length] || ''
-  if (!isDeleting) {
-    charIndex++
-    typed.value = current.slice(0, charIndex)
-    if (charIndex >= current.length) {
-      isDeleting = true
-      timer = setTimeout(tick, PAUSE_AFTER_TYPE)
-      return
-    }
-    timer = setTimeout(tick, TYPE_SPEED)
-  } else {
-    charIndex--
-    typed.value = current.slice(0, charIndex)
-    if (charIndex <= 0) {
-      isDeleting = false
-      wordIndex = (wordIndex + 1) % currentList.length
-      timer = setTimeout(tick, PAUSE_AFTER_DELETE)
-      return
-    }
-    timer = setTimeout(tick, DELETE_SPEED)
-  }
-}
-
-const patientCount = ref(0)
-const heroStatRef = ref<HTMLElement | null>(null)
-const heroHasAnimated = ref(false)
-
-function animatePatientCount() {
-  const duration = 1800
-  const startTime = performance.now()
-  const target = 10000
-  
-  function update(now: number) {
-    const elapsed = now - startTime
-    const progress = Math.min(elapsed / duration, 1)
-    const easeProgress = progress * (2 - progress) // easeOutQuad
-    
-    patientCount.value = Math.floor(target * easeProgress)
-    
-    if (progress < 1) {
-      requestAnimationFrame(update)
-    } else {
-      patientCount.value = target
-    }
-  }
-  requestAnimationFrame(update)
-}
+// Пятна плывут, только пока первый экран виден и вкладка активна
+const top = ref<HTMLElement | null>(null)
+// Прямоугольник текста: под ним живой фон высветлен
+const textBox = ref<HTMLElement | null>(null)
+// Живой фон (WebGL) запустился: CSS-пятна не нужны
+const flowOn = ref(false)
+const onScreen = ref(true)
+const tabVisible = ref(true)
+let io: IntersectionObserver | undefined
+const onVisibility = () => (tabVisible.value = !document.hidden)
+onMounted(() => {
+  io = new IntersectionObserver(([e]) => (onScreen.value = e.isIntersecting))
+  if (top.value) io.observe(top.value)
+  document.addEventListener('visibilitychange', onVisibility)
+  onVisibility()
+})
+onBeforeUnmount(() => {
+  io?.disconnect()
+  document.removeEventListener('visibilitychange', onVisibility)
+})
 
 function scrollToApp() {
-  const el = document.getElementById('patient-app')
-  if (el) {
-    el.scrollIntoView({ behavior: 'smooth' })
-  }
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  document.getElementById('patient-app')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' })
 }
-
-onMounted(() => {
-  timer = setTimeout(tick, TYPE_SPEED)
-  
-  const observer = new IntersectionObserver((entries) => {
-    const entry = entries[0]
-    if (entry.isIntersecting && !heroHasAnimated.value) {
-      heroHasAnimated.value = true
-      animatePatientCount()
-      observer.disconnect()
-    }
-  }, {
-    threshold: 0.1
-  })
-  
-  if (heroStatRef.value) {
-    observer.observe(heroStatRef.value)
-  }
-})
-onUnmounted(() => {
-  if (timer) clearTimeout(timer)
-})
 </script>
 
 <template>
-  <section class="relative overflow-hidden bg-white">
-    <div class="relative max-w-container mx-auto px-[20px] pt-[80px] pb-[60px]">
+  <!-- Первый экран по центру; вместе с партнёрами помещается в окно 1280 × 800 -->
+  <section class="hero flex flex-col bg-white">
+    <div ref="top" class="relative isolate flex flex-1 flex-col overflow-hidden" :class="{ 'blobs-paused': !onScreen || !tabVisible }">
+      <!-- Мягкие пятна из цветов логотипа по углам; медленно плывут (только transform), центр с текстом свободен -->
+      <HeroFlow :text-el="textBox" @ready="flowOn = $event" />
+      <div v-if="!flowOn" class="blobs" aria-hidden="true">
+        <span class="blob b1" />
+        <span class="blob b2" />
+        <span class="blob b3" />
+        <span class="blob b4" />
+      </div>
+      <!-- Внизу фон плавно уходит в белый: нет прямой линии над полосой партнёров -->
+      <div class="fade-bottom" aria-hidden="true" />
+    <div class="wrap flex flex-1 flex-col items-center justify-center py-[clamp(40px,6vh,72px)] text-center">
+      <div ref="textBox" class="flex w-full flex-col items-center">
+      <!-- При загрузке: заголовок, затем описание, кнопки и строка доверия с шагом 100 мс -->
+      <h1 v-reveal class="hero-title">{{ store.t.hero.subtitle }}</h1>
+      <p v-reveal="100" class="t-lead hero-lead mx-auto mt-5 max-w-[54ch] [text-wrap:pretty] lg:mt-6">{{ store.t.hero.description }}</p>
 
-      <!-- Гигантский заголовок — выравнивание влево -->
-      <h1 v-reveal class="reveal min-h-[2em] sm:min-h-0 text-[clamp(2.75rem,14vw,3.75rem)] sm:text-6xl md:text-7xl lg:text-8xl tracking-tight leading-none">
-        <span class="block font-bold text-black sm:inline">qMed</span>
-        <span class="block whitespace-nowrap font-bold sm:ml-4 sm:inline">
-          <span class="text-primary">{{ typed }}</span><span class="cursor text-primary">|</span>
-        </span>
-      </h1>
-
-      <!-- Описание -->
-      <div v-reveal="120" class="reveal mt-8 max-w-2xl">
-        <p class="text-primary font-semibold text-xl md:text-2xl">
-          {{ store.t.hero.subtitle }}
-        </p>
-        <p class="mt-3 text-black/70 text-lg md:text-xl leading-relaxed">
-          {{ store.t.hero.description }}
-        </p>
+      <div v-reveal="200" class="mt-8 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row">
+        <button type="button" class="btn btn-primary" @click="scrollToApp">{{ store.t.hero.downloadApp }}</button>
+        <button type="button" class="btn btn-secondary" @click="store.openDemoModal">{{ store.t.header.discuss }}</button>
       </div>
 
-      <!-- Кнопки — как в Platonus: залитая + обводка -->
-      <div v-reveal="220" class="reveal mt-10 flex flex-col sm:flex-row gap-4">
-        <button
-          class="btn-glow text-white rounded-full px-8 py-3.5 font-medium text-base cursor-pointer"
-          @click="scrollToApp"
-        >
-          {{ store.t.hero.downloadApp }}
-        </button>
-        <button
-          class="rounded-full px-8 py-3.5 font-medium text-base border-2 border-black text-black hover:bg-black hover:text-white transition-all duration-300"
-          @click="store.openDemoModal"
-        >
-          {{ store.t.hero.requestDemo }}
-        </button>
-      </div>
-
-      <!-- Большая статистика -->
-      <div ref="heroStatRef" v-reveal="320" class="reveal mt-16 flex items-end justify-between gap-4 sm:justify-start md:items-center md:flex-wrap">
-        <div class="min-w-0 text-4xl md:text-6xl font-bold tracking-tight text-black leading-none flex flex-col items-start gap-2 md:flex-row md:items-baseline md:flex-wrap">
-          <span class="tabular-nums inline-block min-w-[105px] md:min-w-[185px]">
-            {{ patientCount.toLocaleString(store.lang === 'KZ' ? 'kk-KZ' : store.lang === 'EN' ? 'en-US' : 'ru-RU') }}+
-          </span>
-          <span class="text-2xl sm:text-3xl md:text-5xl font-bold tracking-tight leading-tight text-black">{{ store.t.hero.patientsCount }}</span>
-        </div>
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-12 h-12 md:w-16 md:h-16 text-primary shrink-0 inline-block align-middle">
-          <circle cx="12" cy="12" r="10" />
-          <path d="M8 14s1.5 2 4 2 4-2 4-2" />
-          <line x1="9" x2="9.01" y1="9" y2="9" />
-          <line x1="15" x2="15.01" y1="9" y2="9" />
-        </svg>
-      </div>
-
-      <!-- Ссылка на рекомендательные письма -->
-      <div v-reveal="360" class="reveal mt-7">
-        <SiteLink
-          to="/#recommendations"
-          class="group inline-flex items-center gap-3 rounded-full border border-primary/25 bg-primary/[0.06] py-2.5 pl-3 pr-5 text-sm font-semibold text-primary transition hover:border-primary hover:bg-primary hover:text-white md:text-base"
-        >
-          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-white transition group-hover:bg-white group-hover:text-primary">
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7" /></svg>
-          </span>
-          {{ store.t.recommendations.heroLink }}
-          <svg class="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>
-        </SiteLink>
-      </div>
-
-    </div>
-
-    <!-- Партнёры / доверие -->
-    <div v-reveal="400" class="reveal bg-[#F7F7F7]">
-      <div class="partners-scroll max-w-container mx-auto overflow-hidden">
-        <div class="partners-track flex w-max items-center lg:mx-auto">
-          <div
-            v-for="copy in 2"
-            :key="copy"
-            class="partners-group flex shrink-0 items-center gap-7 pr-7 lg:gap-5 lg:pr-0"
-            :class="{ 'lg:hidden': copy === 2 }"
-            :aria-hidden="copy === 2 ? 'true' : undefined"
-          >
-
-            
-
-        <!-- Министерство здравоохранения -->
-            <a href="https://www.gov.kz/memleket/entities/dsm" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 shrink-0 transition-opacity hover:opacity-70">
-              <img src="https://www.gov.kz/uploads/2019/1/21/3c771133a679a2ed344769517f3667a9_original.62095.png" :alt="store.t.hero.grants.healthMinistry" class="h-10 md:h-12 w-auto object-contain" />
-              <span class="text-xs md:text-sm font-medium text-black/70 min-w-[150px] md:min-w-[175px] max-w-[190px] leading-tight shrink-0">{{ store.t.hero.grants.healthMinistry }}</span>
-            </a>
-
-            <div class="hidden md:block w-px h-8 bg-black/10 shrink-0" />
-
-        <!-- Ассоциация кардиологов -->
-            <a href="https://cardio-assoc.kz/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 shrink-0 transition-opacity hover:opacity-70">
-              <img src="../assets/cardio-ass.png" :alt="store.t.hero.grants.cardioAssoc" class="h-10 md:h-12 w-auto object-contain" />
-              <span class="text-xs md:text-sm font-medium text-black/70 min-w-[130px] md:min-w-[150px] max-w-[160px] leading-tight shrink-0">{{ store.t.hero.grants.cardioAssoc }}</span>
-            </a>
-
-            <div class="hidden md:block w-px h-8 bg-black/10 shrink-0" />
-
-        <!-- Республиканский центр ПМСП -->
-            <a href="https://pmsp-almaly.kz/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 shrink-0 transition-opacity hover:opacity-70">
-              <img src="../assets/rphc.png" :alt="store.t.hero.grants.rphc" class="h-10 md:h-12 w-auto object-contain" />
-              <span class="text-xs md:text-sm font-medium text-black/70 min-w-[130px] md:min-w-[150px] max-w-[160px] leading-tight shrink-0">{{ store.t.hero.grants.rphc }}</span>
-            </a>
-
-            <div class="hidden md:block w-px h-8 bg-black/10 shrink-0" />
-
-        <!-- Мединститут Асфендиярова -->
-            <a href="https://kaznmu.edu.kz" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 shrink-0 transition-opacity hover:opacity-70">
-              <img src="https://upload.wikimedia.org/wikipedia/commons/1/1e/%D0%9B%D0%BE%D0%B3%D0%BE%D1%82%D0%B8%D0%BF_%D0%9A%D0%B0%D0%B7%D0%9D%D0%9C%D0%A3.png" :alt="store.t.hero.grants.asfendiyarov" class="h-10 md:h-12 w-auto object-contain" />
-              <span class="text-xs md:text-sm font-medium text-black/70 min-w-[120px] md:min-w-[140px] max-w-[150px] leading-tight shrink-0">{{ store.t.hero.grants.asfendiyarov }}</span>
-            </a>
-
-            <div class="hidden md:block w-px h-8 bg-black/10 shrink-0" />
-
-        <!-- Astana Hub -->
-            <a href="https://astanahub.com" target="_blank" rel="noopener noreferrer" class="shrink-0 transition-opacity hover:opacity-70">
-              <img src="https://framerusercontent.com/images/tXX47nIDpfWdyumwRLTnBucnlw.png?scale-down-to=512" alt="Astana Hub" class="h-16 md:h-20 lg:h-20 w-auto object-contain" />
-            </a>
-
-          </div>
-        </div>
+      <!-- Строка доверия -->
+      <ul v-reveal="300" class="trust mt-8 flex flex-col items-center gap-y-1 sm:flex-row sm:gap-x-0 lg:mt-10">
+        <li class="t-small flex min-h-[44px] items-center gap-1.5 text-ink/70">
+          <strong class="font-bold text-ink"><CountUp :value="`${patients}+`" :delay="300" /></strong>
+          <span>{{ store.t.hero.patientsCount }}</span>
+        </li>
+        <li class="trust-sep hidden sm:block" aria-hidden="true" />
+        <li>
+          <SiteLink to="/#recommendations" class="link t-small inline-flex min-h-[44px] items-center">{{ store.t.recommendations.heroLink }}</SiteLink>
+        </li>
+      </ul>
       </div>
     </div>
+    </div>
 
+    <!-- Партнёры: сразу под строкой доверия -->
+    <div class="border-y border-ink/10 bg-white">
+      <ul class="wrap grid grid-cols-2 gap-x-4 py-4 sm:grid-cols-3 lg:flex lg:items-center lg:justify-between lg:gap-x-8 lg:py-5">
+        <li v-for="p in partners" :key="p.href" :class="p.wide ? 'col-span-2 sm:col-span-1' : ''">
+          <a :href="p.href" target="_blank" rel="noopener noreferrer" class="partner flex min-h-[56px] items-center gap-3 rounded-[10px]">
+            <img :src="p.img" :alt="p.wide ? p.name : ''" loading="lazy" class="w-auto shrink-0 object-contain" :class="p.wide ? 'h-12 lg:h-14' : 'h-10'" />
+            <span v-if="!p.wide" class="t-micro max-w-[18ch] text-left !font-semibold text-ink/64">{{ p.name }}</span>
+          </a>
+        </li>
+      </ul>
+    </div>
   </section>
 </template>
 
 <style scoped>
-.cursor {
-  animation: blink 1s step-end infinite;
+/*
+ * Пятна: синий и циан логотипа, светло-голубой, бледно-лавандовый. Полупрозрачные, размыты один раз
+ * (filter не анимируется), плывут только через transform, у каждого свой цикл 18–30 с.
+ * Стоят по углам: заголовок и описание лежат на почти белом фоне (контраст проверен).
+ */
+.blobs {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
 }
-.partners-scroll {
-  overflow-x: auto;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-.partners-scroll::-webkit-scrollbar {
-  display: none;
-}
-.partners-track {
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(56px);
   will-change: transform;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
 }
-@media (max-width: 1023px) {
-  .partners-track {
-    animation: partners-marquee 22s linear infinite;
+.blobs-paused .blob {
+  animation-play-state: paused;
+}
+.b1 {
+  animation-name: drift-a;
+  animation-duration: 22s;
+  width: clamp(260px, 32vw, 500px);
+  aspect-ratio: 1;
+  right: -14%;
+  top: -24%;
+  background: #1472ff;
+  opacity: 0.3;
+}
+.b2 {
+  animation-name: drift-b;
+  animation-duration: 26s;
+  width: clamp(220px, 26vw, 400px);
+  aspect-ratio: 1;
+  left: -12%;
+  top: -10%;
+  background: #06dff2;
+  opacity: 0.28;
+}
+.b3 {
+  animation-name: drift-c;
+  animation-duration: 18s;
+  width: clamp(200px, 24vw, 360px);
+  aspect-ratio: 1;
+  right: -6%;
+  bottom: -26%;
+  background: #9cc3ff;
+  opacity: 0.5;
+}
+.b4 {
+  animation-name: drift-d;
+  animation-duration: 30s;
+  width: clamp(200px, 24vw, 360px);
+  aspect-ratio: 1;
+  left: -8%;
+  bottom: -30%;
+  background: #cfc6ff;
+  opacity: 0.55;
+}
+@keyframes drift-a {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(-48px, 36px) scale(1.06); }
+  66% { transform: translate(-16px, 72px) scale(0.96); }
+}
+@keyframes drift-b {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  30% { transform: translate(40px, 28px) scale(0.95); }
+  70% { transform: translate(64px, -12px) scale(1.05); }
+}
+@keyframes drift-c {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  40% { transform: translate(-36px, -40px) scale(1.07); }
+  75% { transform: translate(-60px, -8px) scale(0.97); }
+}
+@keyframes drift-d {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  35% { transform: translate(44px, -32px) scale(1.04); }
+  70% { transform: translate(12px, -56px) scale(0.95); }
+}
+/* Телефон: два пятна поменьше, только по верхним углам */
+@media (max-width: 767px) {
+  .b3,
+  .b4 {
+    display: none;
+  }
+  .b1 {
+    width: 220px;
+    right: -30%;
+    top: -12%;
+    opacity: 0.24;
+  }
+  .b2 {
+    width: 180px;
+    left: -28%;
+    top: 30%;
+    opacity: 0.22;
   }
 }
-@keyframes partners-marquee {
-  0% { transform: translate3d(0, 0, 0); }
-  100% { transform: translate3d(-50%, 0, 0); }
+/* Reduced motion: пятна стоят */
+@media (prefers-reduced-motion: reduce) {
+  .blob {
+    animation: none;
+  }
 }
-@keyframes blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
+.fade-bottom {
+  position: absolute;
+  inset: auto 0 0;
+  height: 140px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0), #fff);
+}
+.hero-lead {
+  color: rgba(5, 7, 15, 0.7);
+}
+/* От 1024 px: окно минус шапка. Уже - по содержимому, иначе на планшете пустота */
+@media (min-width: 1024px) {
+  .hero {
+    min-height: calc(100svh - var(--header-h));
+  }
+}
+/*
+ * 28 px на телефоне, 56 px от 1280. На десктопе русский в три строки.
+ * На телефоне три строки выходят только при 24–26 px, поэтому здесь четыре (см. отчёт)
+ */
+.hero-title {
+  max-width: 22ch;
+  font-size: clamp(1.75rem, 0.983rem + 3.146vw, 3.5rem);
+  font-weight: var(--h-weight);
+  letter-spacing: -0.035em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+.trust-sep {
+  width: 1px;
+  height: 20px;
+  margin-inline: 20px;
+  background: rgba(5, 7, 15, 0.16);
+}
+.partner {
+  transition: opacity 160ms ease;
+}
+.partner:hover {
+  opacity: 0.7;
+}
+.partner:active {
+  opacity: 0.5;
 }
 </style>

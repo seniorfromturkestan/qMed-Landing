@@ -3,16 +3,12 @@ import { useHead } from '@unhead/vue'
 import { useAppStore } from '../stores/appStore'
 import HeroSection from '../components/HeroSection.vue'
 import MarqueeBanner from '../components/MarqueeBanner.vue'
-import FounderBlock from '../components/FounderBlock.vue'
 import TeamSection from '../components/TeamSection.vue'
 import StatsGrid from '../components/StatsGrid.vue'
 import RecommendationsSection from '../components/RecommendationsSection.vue'
 import ProductsSection from '../components/ProductsSection.vue'
-// import ProductPlatform from '../components/ProductPlatform.vue'
-// import ProductApp from '../components/ProductApp.vue'
 import AccordionSection from '../components/AccordionSection.vue'
 import TrustSection from '../components/TrustSection.vue'
-import PromoVideoBlock from '../components/PromoVideoBlock.vue'
 import MissionBlock from '../components/MissionBlock.vue'
 import BlogSection from '../components/BlogSection.vue'
 import NewsSection from '../components/NewsSection.vue'
@@ -61,14 +57,10 @@ useHead(() => ({
   <HeroSection />
   <MarqueeBanner />
   <MissionBlock />
-  <PromoVideoBlock />
   <StatsGrid />
   <RecommendationsSection />
-  <FounderBlock />
   <TeamSection />
   <ProductsSection />
-  <!-- <ProductPlatform /> -->
-  <!-- <ProductApp /> -->
   <TrustSection />
   <AccordionSection />
   <BlogSection />

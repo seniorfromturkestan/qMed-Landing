@@ -1,36 +1,18 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { useAppStore } from '../stores/appStore'
 import { getRecommendations } from '../data/recommendations'
 
 const store = useAppStore()
 const t = computed(() => store.t.recommendations)
 const letters = computed(() => getRecommendations(store.lang))
-
-// ── Лента ───────────────────────────────────────────────────────
-const track = ref<HTMLElement | null>(null)
-const atStart = ref(true)
-const atEnd = ref(false)
-
-function updateEdges() {
-  const el = track.value
-  if (!el) return
-  atStart.value = el.scrollLeft < 8
-  atEnd.value = el.scrollLeft + el.clientWidth >= el.scrollWidth - 8
+// Заголовок бейджа в правом верхнем углу превью: языки версий и число страниц (если > 1)
+function badgeText(item: (typeof letters.value)[number]) {
+  const parts: string[] = item.versions.map((v) => langName[v.lang])
+  const firstPages = item.versions[0]?.pages.length ?? 1
+  if (firstPages > 1) parts.push(`${firstPages} ${t.value.pagesShort}`)
+  return parts.join(' · ')
 }
-
-function slide(dir: 1 | -1) {
-  const el = track.value
-  const card = el?.querySelector<HTMLElement>(':scope > div')
-  if (!el || !card) return
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  el.scrollBy({ left: dir * (card.offsetWidth + 20), behavior: reduce ? 'auto' : 'smooth' })
-}
-
-onMounted(() => {
-  updateEdges()
-  window.addEventListener('resize', updateEdges)
-})
 
 // ── Просмотр письма ─────────────────────────────────────────────
 const index = ref<number | null>(null)
@@ -96,89 +78,100 @@ watch(index, async (now, before) => {
     opener?.focus({ preventScroll: true })
   }
 })
-onUnmounted(() => {
-  unlock()
-  window.removeEventListener('resize', updateEdges)
-})
+onUnmounted(unlock)
 </script>
 
 <template>
-  <section id="recommendations" class="relative overflow-hidden bg-[#f4f7ff] scroll-mt-[70px]">
-    <div class="relative z-10 mx-auto max-w-container px-5 py-20">
-      <div v-reveal class="reveal flex items-end justify-between gap-6">
-        <div>
-          <h2 class="mb-3 text-3xl font-bold md:text-5xl">
-            {{ t.title }}<span class="text-primary">{{ t.titleSpan }}</span>
-          </h2>
-          <p class="max-w-2xl text-black/50">{{ t.subtitle }}</p>
-        </div>
-        <div class="hidden shrink-0 gap-3 sm:flex">
-          <button
-            v-for="dir in ([-1, 1] as const)"
-            :key="dir"
-            type="button"
-            :aria-label="dir < 0 ? t.prev : t.next"
-            :disabled="dir < 0 ? atStart : atEnd"
-            class="flex h-12 w-12 items-center justify-center rounded-full border border-black/15 text-black/70 transition hover:border-primary hover:bg-primary hover:text-white disabled:pointer-events-none disabled:opacity-30"
-            @click="slide(dir)"
-          >
-            <svg class="h-5 w-5" :class="dir < 0 ? 'rotate-180' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>
-          </button>
-        </div>
+  <section id="recommendations" class="section bg-tint">
+    <div class="wrap">
+      <div v-reveal class="lg:grid lg:grid-cols-12 lg:gap-x-6">
+        <h2 class="t-h2 lg:col-span-6">{{ t.title }}{{ t.titleSpan }}</h2>
+        <p class="t-lead t-muted mt-3 lg:col-span-5 lg:col-start-8 lg:mt-2">{{ t.subtitle }}</p>
       </div>
 
-      <!-- Лента с прокруткой: на телефоне вертикальные карточки, с планшета горизонтальные -->
-      <div
-        ref="track"
-        class="scrollbar-none -mx-5 mt-10 flex snap-x snap-mandatory scroll-px-5 gap-5 overflow-x-auto px-5 pb-8 pt-2"
-        @scroll.passive="updateEdges"
-      >
-        <div v-for="(l, i) in letters" :key="l.id" v-reveal="Math.min(i, 2) * 80" class="reveal w-[84vw] max-w-[380px] shrink-0 snap-start md:w-[540px] md:max-w-none">
-          <article class="group relative flex h-full flex-col overflow-hidden rounded-[20px] bg-white shadow-[0_15px_40px_rgba(27,89,248,0.10)] transition-all duration-500 ease-out hover:-translate-y-1.5 hover:shadow-[0_24px_50px_rgba(27,89,248,0.22)] md:flex-row">
-            <!-- Письмо -->
-            <div class="relative h-[210px] shrink-0 overflow-hidden bg-gradient-to-br from-primary to-[#0b2d8a] md:h-auto md:w-[200px]">
-              <div aria-hidden="true" class="absolute inset-0 bg-[radial-gradient(circle_at_80%_15%,rgba(255,255,255,0.28),transparent_55%)]" />
-              <img
-                :src="l.versions[0].thumb"
-                :alt="`${t.letter}: ${l.org}`"
-                width="480"
-                height="660"
-                loading="lazy"
-                class="absolute left-1/2 top-6 w-[200px] -translate-x-1/2 rotate-[4deg] rounded-[6px] shadow-[0_20px_45px_rgba(0,0,0,0.4)] transition-transform duration-500 ease-out group-hover:-translate-y-1.5 group-hover:rotate-0 md:top-1/2 md:w-[150px] md:-translate-y-1/2 md:group-hover:-translate-y-[54%]"
-              />
-              <span class="absolute left-3 top-3 rounded-full bg-[#05070f]/60 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur">{{ l.versions.map((v) => langName[v.lang]).join(' · ') }}<template v-if="l.versions[0].pages.length > 1"> · {{ l.versions[0].pages.length }} {{ t.pagesShort }}</template></span>
-            </div>
+      <!-- Сетка из 4 карточек рекомендательных писем в один ряд на десктопе -->
+      <ul v-reveal.group class="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:mt-14 lg:grid-cols-4 lg:gap-4 xl:gap-5">
+        <li
+          v-for="(item, i) in letters"
+          :key="item.id"
+          class="flex flex-col overflow-hidden rounded-[20px] border border-ink/5 bg-white shadow-[0_2px_12px_rgba(5,7,15,0.04)] transition duration-200 hover:-translate-y-0.5 hover:shadow-layer"
+        >
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            :aria-label="`${t.read}: ${item.org}`"
+            class="letter-preview group relative block h-[196px] w-full shrink-0 overflow-hidden px-5 pt-4 text-left lg:h-[176px] xl:h-[196px]"
+            @click="open(i, $event)"
+          >
+            <span class="absolute right-3 top-3 z-10 rounded-full bg-[#05070f]/60 px-2.5 py-1 text-[11px] font-semibold leading-none text-white backdrop-blur-sm">
+              {{ badgeText(item) }}
+            </span>
+            <img
+              :src="item.versions[0].thumb"
+              alt=""
+              width="480"
+              height="660"
+              loading="lazy"
+              class="mx-auto w-[78%] rotate-[2deg] rounded-t-[6px] bg-white shadow-[0_8px_24px_rgba(5,7,15,0.28)] transition-transform duration-300 group-hover:translate-y-[-4px] group-hover:rotate-0"
+            />
+          </button>
 
-            <div class="flex min-w-0 flex-1 flex-col p-6">
-              <p v-if="l.fact" class="mb-3 inline-flex self-start rounded-full bg-primary/10 px-3 py-1.5 text-[13px] font-semibold text-primary">{{ l.fact }}</p>
-              <blockquote class="relative pl-7 text-[15px] leading-relaxed text-black/80">
-                <svg class="absolute left-0 top-0.5 h-5 w-5 text-primary" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 6C6 7.500 3.500 10.700 3.500 14.500 3.500 17 5.200 19 7.500 19s4-1.700 4-4-1.600-3.800-3.600-3.800c-.3 0-.6 0-.8.1.5-1.500 1.800-2.900 3.700-3.800L10 6zm9.500 0c-4 1.500-6.500 4.700-6.500 8.500 0 2.500 1.700 4.500 4 4.500s4-1.700 4-4-1.600-3.800-3.600-3.800c-.3 0-.6 0-.8.1.5-1.500 1.800-2.900 3.700-3.800L19.500 6z" /></svg>
-                {{ l.quote }}
-              </blockquote>
-              <p v-if="l.translated" class="mt-2 pl-7 text-xs text-black/40">{{ t.translated }}</p>
+          <div class="flex flex-1 flex-col p-5 lg:p-4 xl:p-5">
+            <svg
+              class="h-4 w-[22px] shrink-0 text-primary"
+              viewBox="0 0 22 16"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M8.8 0H4.9C2.2 2.4.5 5.6.5 9.2c0 3.7 2.2 6.3 5.1 6.3 2.5 0 4.3-1.8 4.3-4.2 0-2.3-1.6-4-3.8-4-.5 0-1 .1-1.4.3.5-2.7 2-5.3 4.1-7.6Zm11.7 0h-3.9c-2.7 2.4-4.4 5.6-4.4 9.2 0 3.7 2.2 6.3 5.1 6.3 2.5 0 4.3-1.8 4.3-4.2 0-2.3-1.6-4-3.8-4-.5 0-1 .1-1.4.3.5-2.7 2-5.3 4.1-7.6Z" />
+            </svg>
 
-              <div class="mt-auto pt-5">
-                <div class="flex items-end justify-between gap-4 border-t border-black/[0.07] pt-4">
-                  <div class="min-w-0">
-                    <h3 class="text-[15px] font-bold leading-snug">{{ l.org }}</h3>
-                    <p class="mt-1 text-[13px] text-black/55">{{ l.position }} {{ l.signer }} · {{ l.date }}</p>
-                  </div>
-                  <button
-                    type="button"
-                    aria-haspopup="dialog"
-                    :aria-label="`${t.read}: ${l.org}`"
-                    :title="t.read"
-                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary transition group-hover:bg-primary group-hover:text-white after:absolute after:inset-0 after:rounded-[20px] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-primary"
-                    @click="open(i, $event)"
+            <p
+              v-if="item.fact"
+              class="nums mt-3 inline-flex self-start rounded-full bg-pale px-2.5 py-1 text-[11px] font-semibold leading-tight text-primary"
+            >
+              {{ item.fact }}
+            </p>
+
+            <blockquote class="mt-3 text-[13.5px] leading-[1.55] text-ink/80 xl:text-[14px]">
+              {{ item.quote }}
+            </blockquote>
+
+            <p v-if="item.translated" class="mt-2 text-xs text-ink/50">
+              {{ t.translated }}
+            </p>
+
+            <div class="mt-auto pt-5">
+              <div class="border-t border-ink/10 pt-4">
+                <h3 class="text-[14px] font-semibold leading-snug text-ink">{{ item.org }}</h3>
+                <p class="mt-1 text-xs leading-snug text-ink/55">{{ item.position }} {{ item.signer }}</p>
+                <p class="nums mt-0.5 text-xs text-ink/50">{{ item.date }}</p>
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  :aria-label="`${t.read}: ${item.org}`"
+                  class="group/btn mt-3 inline-flex min-h-[36px] items-center gap-1.5 text-[13px] font-semibold text-primary transition hover:text-deep"
+                  @click="open(i, $event)"
+                >
+                  <span>{{ t.read }}</span>
+                  <svg
+                    class="h-3.5 w-3.5 transition-transform duration-150 group-hover/btn:translate-x-0.5"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
                   >
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>
-                  </button>
-                </div>
+                    <path d="M3 8h10M9 4l4 4-4 4" />
+                  </svg>
+                </button>
               </div>
             </div>
-          </article>
-        </div>
-      </div>
+          </div>
+        </li>
+      </ul>
     </div>
 
     <!-- Просмотр на весь экран -->
@@ -247,12 +240,15 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+.letter-preview {
+  background: linear-gradient(160deg, #1b59f8 0%, #1466f5 48%, #0b2d8a 100%);
+}
 .letter-btn {
   @apply flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-[#05070f]/60 text-white transition hover:border-primary hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white;
 }
 .letter-enter-active,
 .letter-leave-active {
-  transition: opacity 0.25s ease;
+  transition: opacity 180ms ease;
 }
 .letter-enter-from,
 .letter-leave-to {

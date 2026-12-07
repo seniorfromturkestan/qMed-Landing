@@ -1,248 +1,269 @@
 <script setup lang="ts">
-// Экосистема: чередующиеся блоки текст / видео.
-import { ref, nextTick } from 'vue'
+// Блоки продукта. Ролики играют сами, без звука и по кругу, но только пока блок на экране.
+// До первого появления на экране файл не грузится, видна обложка; обложка тоже грузится по прокрутке.
+import { nextTick, onBeforeUnmount, onMounted, reactive } from 'vue'
 import { useAppStore } from '../stores/appStore'
-import platformVideo from '../assets/desktop-video.mp4'
-import myapp1 from '../assets/my-app-1.mp4'
+import StoreBadges from './StoreBadges.vue'
+import { DOCTOR_PORTAL } from '../data/links'
 import platform1 from '../assets/my-platform-1.mp4'
+import platformVideo from '../assets/desktop-video.mp4'
 import myapp2 from '../assets/my-app-2.mp4'
+import myapp1 from '../assets/my-app-1.mp4'
+import doctorPoster from '../assets/my-platform-1-poster.webp'
+import patientPoster from '../assets/my-app-2-poster.webp'
 
 const store = useAppStore()
 
-// Платформа для врача: последовательное воспроизведение видео
-const doctorVideos = [platform1, platformVideo]
-const doctorVideoIndex = ref(0)
-const doctorVideoRef = ref<HTMLVideoElement | null>(null)
+const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-function onDoctorVideoEnded() {
-  doctorVideoIndex.value = (doctorVideoIndex.value + 1) % doctorVideos.length
-  nextTick(() => {
-    if (doctorVideoRef.value) {
-      doctorVideoRef.value.load()
-      doctorVideoRef.value.play().catch(() => {})
-    }
+/**
+ * Плеер на два ролика подряд: после второго снова первый.
+ * Играет, только пока виден; при prefers-reduced-motion ждёт нажатия «Смотреть».
+ */
+function useAutoVideo(list: string[]) {
+  const s = reactive({
+    index: 0,
+    loaded: false,
+    playing: false,
+    visible: false,
+    /** Блок близко к экрану: пора грузить обложку */
+    near: false,
+    /** Человек сам нажал паузу или ещё не нажал «Смотреть» при reduced motion */
+    held: reduced,
   })
-}
+  let el: HTMLVideoElement | null = null
 
-// Приложение для пациента: последовательное воспроизведение видео
-const patientVideos = [myapp2, myapp1]
-const patientVideoIndex = ref(0)
-const patientVideoRef = ref<HTMLVideoElement | null>(null)
-
-function onPatientVideoEnded() {
-  patientVideoIndex.value = (patientVideoIndex.value + 1) % patientVideos.length
-  nextTick(() => {
-    if (patientVideoRef.value) {
-      patientVideoRef.value.load()
-      patientVideoRef.value.play().catch(() => {})
+  function play() {
+    if (!el || s.held || !s.visible) return
+    s.loaded = true
+    nextTick(() => el?.play().catch(() => {}))
+  }
+  function setEl(e: unknown) {
+    el = e as HTMLVideoElement | null
+  }
+  function onVisible(v: boolean) {
+    s.visible = v
+    if (v) play()
+    else el?.pause()
+  }
+  function onEnded() {
+    s.index = (s.index + 1) % list.length
+    play()
+  }
+  function toggle() {
+    if (s.playing) {
+      s.held = true
+      el?.pause()
+    } else {
+      s.held = false
+      play()
     }
-  })
+  }
+  return { s, list, setEl, onVisible, onEnded, toggle, el: () => el }
 }
 
-// Модальное окно увеличения видео
-const isVideoModalOpen = ref(false)
-const modalVideoSrc = ref('')
-const isModalVertical = ref(false)
+const doctor = useAutoVideo([platform1, platformVideo])
+const patient = useAutoVideo([myapp2, myapp1])
 
-function openDoctorVideoModal() {
-  modalVideoSrc.value = doctorVideos[doctorVideoIndex.value]
-  isModalVertical.value = false
-  isVideoModalOpen.value = true
-}
-
-function openPatientVideoModal() {
-  modalVideoSrc.value = patientVideos[patientVideoIndex.value]
-  isModalVertical.value = true
-  isVideoModalOpen.value = true
-}
-
-function closeVideoModal() {
-  isVideoModalOpen.value = false
-  modalVideoSrc.value = ''
-}
+let io: IntersectionObserver | undefined
+let nearIo: IntersectionObserver | undefined
+onMounted(() => {
+  const players = [doctor, patient]
+  io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) players.find((p) => p.el() === e.target)?.onVisible(e.isIntersecting)
+    },
+    { threshold: 0.25 },
+  )
+  // Обложки тоже по прокрутке: за 800 px до появления блока
+  nearIo = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue
+        const p = players.find((x) => x.el() === e.target)
+        if (p) p.s.near = true
+        nearIo?.unobserve(e.target)
+      }
+    },
+    { rootMargin: '800px 0px' },
+  )
+  for (const p of players) {
+    const v = p.el()
+    if (v) {
+      io.observe(v)
+      nearIo.observe(v)
+    }
+  }
+})
+onBeforeUnmount(() => {
+  io?.disconnect()
+  nearIo?.disconnect()
+})
 </script>
 
 <template>
-  <section id="features" class="relative overflow-hidden bg-white scroll-mt-[70px]">
-    <div class="relative z-10 max-w-container mx-auto px-[20px] py-[90px] flex flex-col gap-[90px]">
-
-      <!-- Блок 1: Платформа для врача (горизонтальное видео) -->
-      <div class="flex flex-col md:flex-row items-center gap-[50px]">
-        <div v-reveal class="reveal w-full md:w-[45%] lg:w-[40%]">
-          <h3 class="text-3xl md:text-4xl font-bold">
-            {{ store.t.products.doctorTitle }}<span class="text-primary">{{ store.t.products.doctorSpan }}</span>
-          </h3>
-          <p class="mt-[20px] text-lg text-black/60 leading-relaxed">
-            {{ store.t.products.doctorText }}
-          </p>
-          <button
-            class="btn-glow mt-[30px] text-white rounded-btn px-[30px] py-[12px] font-medium"
-            @click="store.openDemoModal"
-          >
-            {{ store.t.products.doctorBtn }}
-          </button>
-        </div>
-
-        <!-- Видео-контейнер (горизонтальное) с кликом для увеличения -->
-        <div v-reveal="150" class="reveal w-full md:w-[55%] lg:w-[60%]">
-          <div
-            class="relative w-full aspect-video rounded-3xl overflow-hidden shadow-2xl shadow-primary/15 bg-black cursor-pointer group"
-            @click="openDoctorVideoModal"
-          >
-            <video
-              ref="doctorVideoRef"
-              class="w-full h-full object-cover rounded-3xl smooth-video"
-              :src="doctorVideos[doctorVideoIndex]"
-              autoplay
-              muted
-              playsinline
-              @ended="onDoctorVideoEnded"
-            />
-
-            <!-- Оверлей клика для увеличения -->
-            <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center">
-              <div class="bg-white/20 backdrop-blur-md text-white rounded-full px-5 py-2.5 flex items-center gap-2 font-medium border border-white/30 shadow-lg transform group-hover:scale-105 transition-transform">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-                <span>{{ store.lang === 'KZ' ? 'Үлкейту' : store.lang === 'EN' ? 'Expand' : 'Увеличить' }}</span>
-              </div>
-            </div>
+  <!-- Низ секции без отступа: голубой фон кончается по низу рамки телефона, пустой полосы над «Безопасностью» нет -->
+  <section id="features" class="section bg-tint !pb-0">
+    <div class="wrap flex flex-col gap-[clamp(64px,9vw,120px)]">
+      <!-- Платформа для врача: текст узкой колонкой, экран широкий -->
+      <div id="platform" class="grid-12 items-center gap-y-8">
+        <div v-reveal class="col-span-4 md:col-span-4">
+          <h2 class="t-h2">{{ store.t.products.doctorTitle }}{{ store.t.products.doctorSpan }}</h2>
+          <p class="t-body t-muted mt-5">{{ store.t.products.doctorText }}</p>
+          <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <button type="button" class="btn btn-primary" @click="store.openDemoModal">{{ store.t.header.discuss }}</button>
+            <a :href="DOCTOR_PORTAL" target="_blank" rel="noopener" class="btn btn-secondary">{{ store.t.header.loginLong }}</a>
           </div>
+        </div>
+        <div class="col-span-4 md:col-span-8">
+          <figure v-reveal="80" class="frame">
+            <div class="screen aspect-video">
+              <video
+                :ref="doctor.setEl"
+                class="h-full w-full object-cover"
+                :src="doctor.s.loaded ? doctor.list[doctor.s.index] : undefined"
+                :poster="doctor.s.near ? doctorPoster : undefined"
+                :aria-label="store.t.products.doctorTitle + store.t.products.doctorSpan"
+                muted
+                playsinline
+                disablepictureinpicture
+                preload="none"
+                @ended="doctor.onEnded"
+                @play="doctor.s.playing = true"
+                @pause="doctor.s.playing = false"
+              />
+              <button v-if="!doctor.s.playing && doctor.s.held" type="button" class="watch" @click="doctor.toggle">
+                <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11L12.5 7z" fill="currentColor" /></svg>
+                {{ store.t.products.watch }}
+              </button>
+              <button v-else type="button" class="toggle" :aria-label="doctor.s.playing ? store.t.products.pause : store.t.products.watch" @click="doctor.toggle">
+                <svg v-if="doctor.s.playing" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 2h2.5v10H3.5zM8 2h2.5v10H8z" fill="currentColor" /></svg>
+                <svg v-else width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11L12.5 7z" fill="currentColor" /></svg>
+              </button>
+            </div>
+          </figure>
         </div>
       </div>
 
-      <!-- Блок 2: Приложение для пациента (вертикальное видео) -->
-      <div id="patient-app" class="flex flex-col md:flex-row-reverse items-center gap-[50px] scroll-mt-[90px]">
-        <div v-reveal class="reveal w-full md:w-[55%] lg:w-[60%]">
-          <h3 class="text-3xl md:text-4xl font-bold">
-            {{ store.t.products.patientTitle }}<span class="text-primary">{{ store.t.products.patientSpan }}</span>
-          </h3>
-          <p class="mt-[20px] text-lg text-black/60 leading-relaxed">
-            {{ store.t.products.patientText }}
-          </p>
-
-          <!-- Кнопки скачивания с картинками-бейждами (место под ссылки) -->
-          <div class="mt-[30px] flex flex-wrap gap-4 items-center">
-            <!-- App Store -->
-            <a
-              href="https://apps.apple.com/kz/app/qmed-ai/id6760441163"
-              target="_blank"
-              rel="noopener noreferrer"
-              :aria-label="store.t.a11y.download + 'App Store'"
-              class="inline-block transition duration-300 hover:opacity-85"
-            >
-              <img src="https://upload.wikimedia.org/wikipedia/commons/3/3c/Download_on_the_App_Store_Badge.svg" alt="App Store" class="h-10 w-auto object-contain" />
-            </a>
-
-            <!-- Google Play -->
-            <a
-              href="https://play.google.com/store/apps/details?id=com.qmed.patient"
-              target="_blank"
-              rel="noopener noreferrer"
-              :aria-label="store.t.a11y.download + 'Google Play'"
-              class="inline-block transition duration-300 hover:opacity-85"
-            >
-              <img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Google Play" class="h-10 w-auto object-contain" />
-            </a>
-
-            <!-- AppGallery -->
-            <a
-              href="https://appgallery.huawei.com/app/C117401695"
-              target="_blank"
-              rel="noopener noreferrer"
-              :aria-label="store.t.a11y.download + 'AppGallery'"
-              class="inline-block transition duration-300 hover:opacity-85"
-            >
-              <img src="https://consumer-img.huawei.com/content/dam/huawei-cbg-site/common/campaign/emui91/images/Badge-Black.png" alt="AppGallery" class="h-10 w-auto object-contain" />
-            </a>
-          </div>
-        </div>
-
-        <!-- Видео-контейнер (вертикальный) с кликом для увеличения -->
-        <div v-reveal="150" class="reveal w-full md:w-[45%] lg:w-[40%] flex justify-center">
-          <div
-            class="relative w-full max-w-[320px] aspect-[9/16] rounded-3xl overflow-hidden shadow-2xl shadow-primary/15 bg-black cursor-pointer group"
-            @click="openPatientVideoModal"
-          >
-            <video
-              ref="patientVideoRef"
-              class="w-full h-full object-cover rounded-3xl smooth-video"
-              :src="patientVideos[patientVideoIndex]"
-              autoplay
-              muted
-              playsinline
-              @ended="onPatientVideoEnded"
-            />
-
-            <!-- Оверлей клика для увеличения -->
-            <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center">
-              <div class="bg-white/20 backdrop-blur-md text-white rounded-full px-5 py-2.5 flex items-center gap-2 font-medium border border-white/30 shadow-lg transform group-hover:scale-105 transition-transform">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-                <span>{{ store.lang === 'KZ' ? 'Үлкейту' : store.lang === 'EN' ? 'Expand' : 'Увеличить' }}</span>
-              </div>
+      <!-- Приложение для пациента: зеркально, экран слева -->
+      <div id="patient-app" class="grid-12 items-center gap-y-8">
+        <div class="order-2 col-span-4 flex justify-center md:order-1 md:col-span-5 md:justify-start md:pl-[8%]">
+          <figure v-reveal="80" class="frame frame-phone w-full max-w-[320px]">
+            <div class="screen aspect-[9/16]">
+              <video
+                :ref="patient.setEl"
+                class="h-full w-full object-cover"
+                :src="patient.s.loaded ? patient.list[patient.s.index] : undefined"
+                :poster="patient.s.near ? patientPoster : undefined"
+                :aria-label="store.t.products.patientTitle + store.t.products.patientSpan"
+                muted
+                playsinline
+                disablepictureinpicture
+                preload="none"
+                @ended="patient.onEnded"
+                @play="patient.s.playing = true"
+                @pause="patient.s.playing = false"
+              />
+              <button v-if="!patient.s.playing && patient.s.held" type="button" class="watch" @click="patient.toggle">
+                <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11L12.5 7z" fill="currentColor" /></svg>
+                {{ store.t.products.watch }}
+              </button>
+              <button v-else type="button" class="toggle" :aria-label="patient.s.playing ? store.t.products.pause : store.t.products.watch" @click="patient.toggle">
+                <svg v-if="patient.s.playing" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 2h2.5v10H3.5zM8 2h2.5v10H8z" fill="currentColor" /></svg>
+                <svg v-else width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11L12.5 7z" fill="currentColor" /></svg>
+              </button>
             </div>
-          </div>
+          </figure>
+        </div>
+        <div v-reveal class="order-1 col-span-4 md:order-2 md:col-span-6 md:col-start-7">
+          <h2 class="t-h2">{{ store.t.products.patientTitle }}{{ store.t.products.patientSpan }}</h2>
+          <p class="t-body t-muted mt-5">{{ store.t.products.patientText }}</p>
+          <StoreBadges class="mt-8" />
         </div>
       </div>
-
     </div>
-
-    <!-- Модалка увеличения видео -->
-    <Transition name="modal">
-      <div
-        v-if="isVideoModalOpen"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8 bg-black/85 backdrop-blur-md"
-        @click.self="closeVideoModal"
-      >
-        <div class="relative w-full max-w-[1200px] flex flex-col items-center justify-center">
-          <!-- Кнопка закрытия -->
-          <button
-            class="absolute -top-12 right-2 md:right-0 text-white/80 hover:text-white transition p-2 cursor-pointer z-50 flex items-center gap-1.5 font-medium"
-            :aria-label="store.t.a11y.close"
-            @click="closeVideoModal"
-          >
-            <span>{{ store.lang === 'KZ' ? 'Жабу' : store.lang === 'EN' ? 'Close' : 'Закрыть' }}</span>
-            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-          </button>
-
-          <!-- Видеоконтейнер -->
-          <div
-            class="relative overflow-hidden rounded-2xl shadow-2xl bg-black border border-white/10 flex items-center justify-center"
-            :class="isModalVertical ? 'max-w-[420px] w-full aspect-[9/16] max-h-[85vh]' : 'max-w-[1100px] w-full aspect-video max-h-[85vh]'"
-          >
-            <video
-              class="w-full h-full object-contain rounded-2xl"
-              :src="modalVideoSrc"
-              autoplay
-              controls
-              playsinline
-            />
-          </div>
-        </div>
-      </div>
-    </Transition>
   </section>
 </template>
 
 <style scoped>
-.smooth-video {
-  transform: translateZ(0);
-  backface-visibility: hidden;
-  will-change: transform;
+/*
+ * Ролики сняты на тёмно-сером студийном фоне. Чтобы они не проваливались в голубую секцию,
+ * кладём их на белую подложку-паспарту с тонкой линией: тёмный кадр читается как экран в рамке.
+ */
+.frame {
+  padding: 10px;
+  border-radius: 28px;
+  background: #fff;
+  border: 1px solid rgba(5, 7, 15, 0.08);
+}
+.screen {
+  position: relative;
+  overflow: hidden;
+  border-radius: 19px;
+  /* Тон фона роликов: пока нет обложки, не чёрная дыра */
+  background: #4a4744;
+}
+@media (min-width: 768px) {
+  .frame {
+    padding: 14px;
+    border-radius: 32px;
+  }
+  .screen {
+    border-radius: 19px;
+  }
+  .frame-phone {
+    padding: 12px;
+    border-radius: 36px;
+  }
+  .frame-phone .screen {
+    border-radius: 25px;
+  }
 }
 
-.modal-enter-active,
-.modal-leave-active {
-  transition: opacity 0.25s ease;
+/* «Смотреть» на обложке: только когда видео не запускается само */
+.watch {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: #fff;
+  color: #05070f;
+  font-weight: 600;
+  transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
 }
-.modal-enter-from,
-.modal-leave-to {
-  opacity: 0;
+.watch:hover {
+  color: #1b59f8;
+}
+.watch:active {
+  background: #f4f7ff;
+  transform: scale(0.97);
+}
+/* Пауза и продолжение: свой маленький переключатель вместо панели браузера */
+.toggle {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #05070f;
+  transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+.toggle:hover {
+  background: #fff;
+  color: #1b59f8;
+}
+.toggle:active {
+  transform: scale(0.94);
 }
 </style>

@@ -9,14 +9,17 @@ export interface TranslationSchema {
       scenarios: string
       faq: string
     }
-    requestDemo: string
+    /** Кнопка формы заявки: шапка, меню, первый экран, синий блок, «Платформа для врача» */
+    discuss: string
+    /** Вход в кабинет врача: короткая подпись в шапке и полная в меню и блоке врача */
+    login: string
+    loginLong: string
   }
   hero: {
     words: string[]
     subtitle: string
     description: string
     downloadApp: string
-    requestDemo: string
     patientsCount: string
     grants: {
       presidential: string
@@ -54,7 +57,8 @@ export interface TranslationSchema {
     doctorTitle: string
     doctorSpan: string
     doctorText: string
-    doctorBtn: string
+    watch: string
+    pause: string
     patientTitle: string
     patientSpan: string
     patientText: string
@@ -85,16 +89,18 @@ export interface TranslationSchema {
     home: string
     all: string
     readMore: string
-    minRead: string
     share: string
     copy: string
     copied: string
-    alsoOn: string
     other: string
     otherSpan: string
     empty: string
-    filters: { all: string; grant: string; accel: string; expert: string }
+    showMore: string
+    loadError: string
+    articleError: string
+    retry: string
   }
+  notFound: { title: string; text: string; home: string }
   recommendations: {
     title: string
     titleSpan: string
@@ -127,7 +133,13 @@ export interface TranslationSchema {
     confirmed: string
     note: string
     since: string
-    documents: Record<'ib' | 'registry' | 'copyright' | 'ktp', { title: string; description: string }>
+    validUntil: string
+    openDocument: string
+    download: string
+    openNewTab: string
+    zoomIn: string
+    zoomOut: string
+    documents: Record<'ib' | 'registry' | 'copyright' | 'ktp' | 'aifc' | 'astanaHub', { title: string; description: string }>
   }
   contactBanner: {
     title: string
@@ -138,6 +150,7 @@ export interface TranslationSchema {
     sections: string
     contacts: string
     address: string
+    /** {year} заменяется текущим годом */
     rights: string
     documents: string
     privacyPolicy: string
@@ -151,6 +164,10 @@ export interface TranslationSchema {
     namePlaceholder: string
     phonePlaceholder: string
     contextPlaceholder: string
+    /** Примеры внутри полей */
+    nameExampleClinic: string
+    nameExamplePatient: string
+    contextExample: string
     consentText: string
     submitBtn: string
     submitting: string
@@ -176,14 +193,15 @@ export const translations: Record<Language, TranslationSchema> = {
         scenarios: 'Сценарии',
         faq: 'FAQ',
       },
-      requestDemo: 'Запросить демо',
+      discuss: 'Обсудить внедрение',
+      login: 'Войти',
+      loginLong: 'Войти в кабинет врача',
     },
     hero: {
       words: ['AI', 'ПУЗ', 'Health', 'Мониторинг', 'Аналитика', 'ПМСП', 'Поддержка', 'Контроль'],
       subtitle: 'Цифровая платформа для пациента и медицинской организации',
       description: 'qMed AI помогает пациенту быть под наблюдением каждый день, а медицинской организации – раньше видеть риски и вовремя реагировать.',
       downloadApp: 'Скачать приложение',
-      requestDemo: 'Запросить демо-версию',
       patientsCount: 'пациентов уже с нами',
       grants: {
         presidential: 'Президентский грант',
@@ -221,7 +239,8 @@ export const translations: Record<Language, TranslationSchema> = {
       doctorTitle: 'Платформа для ',
       doctorSpan: 'врача',
       doctorText: 'Единая цифровая среда наблюдения: структурированная картина состояния пациентов между визитами, сигналы риска, очередь внимания и аналитика по охвату, участкам и врачам — вместо разрозненных таблиц, чатов и звонков.',
-      doctorBtn: 'Обсудить внедрение',
+      watch: 'Смотреть',
+      pause: 'Пауза',
       patientTitle: 'Приложение для ',
       patientSpan: 'пациента',
       patientText: 'Понятный ежедневный маршрут: короткие чек-ины, самоконтроль показателей, напоминания и ЗОЖ-кабинеты — курение, алкоголь, питание, активность и эмоциональное здоровье. Пациент не остаётся один между визитами.',
@@ -283,16 +302,18 @@ export const translations: Record<Language, TranslationSchema> = {
       home: 'Главная',
       all: 'Все новости',
       readMore: 'Читать новость',
-      minRead: 'мин чтения',
       share: 'Поделиться:',
       copy: 'Скопировать ссылку',
       copied: 'Скопировано',
-      alsoOn: 'Публикация также размещена в блоге qBots на',
       other: 'Другие ',
       otherSpan: 'новости',
-      empty: 'В этой категории пока нет новостей',
-      filters: { all: 'Все', grant: 'Гранты', accel: 'Акселерация и резидентство', expert: 'Экспертиза' },
+      empty: 'Новостей пока нет',
+      showMore: 'Показать ещё',
+      loadError: 'Не удалось загрузить новости',
+      articleError: 'Не удалось загрузить новость',
+      retry: 'Повторить',
     },
+    notFound: { title: 'Страница не найдена', text: 'Такой страницы нет. Возможно, адрес изменился.', home: 'На главную' },
     recommendations: {
       title: 'Нас ',
       titleSpan: 'рекомендуют',
@@ -305,7 +326,7 @@ export const translations: Record<Language, TranslationSchema> = {
       zoomOut: 'Уменьшить',
       prev: 'Предыдущее письмо',
       next: 'Следующее письмо',
-      heroLink: 'Нас рекомендуют 4 медорганизации',
+      heroLink: 'Нас рекомендуют медорганизации',
       pagesShort: 'стр.',
     },
     team: {
@@ -324,12 +345,20 @@ export const translations: Record<Language, TranslationSchema> = {
       number: '№',
       confirmed: 'Подтверждено',
       since: 'В реестре с {date}',
+      validUntil: 'Срок до {date}',
+      openDocument: 'Открыть документ',
+      download: 'Скачать',
+      openNewTab: 'Открыть в новой вкладке',
+      zoomIn: 'Увеличить',
+      zoomOut: 'Уменьшить',
       note: 'Данные пациентов обрабатываются в соответствии с законодательством РК о персональных данных и информационной безопасности.',
       documents: {
         ib: { title: 'Сертификат информационной безопасности', description: 'Испытания на соответствие требованиям информационной безопасности пройдены' },
         registry: { title: 'Реестр доверенных цифровых объектов', description: 'qMed AI включён в реестр доверенных цифровых объектов' },
         copyright: { title: 'Авторское право на платформу', description: 'Свидетельство о государственной регистрации прав на объект авторского права' },
         ktp: { title: 'Реестр казахстанских товаропроизводителей', description: 'Программное обеспечение qMed AI включено в реестр. Доля внутристрановой ценности (ДВЦ) - 100%' },
+        aifc: { title: 'Регистрация в МФЦА (AIFC)', description: 'Частная компания qMed AI Group Ltd. зарегистрирована в Международном финансовом центре «Астана»' },
+        astanaHub: { title: 'Резидентство Astana Hub', description: 'Свидетельство о регистрации участника технопарка «Астана Хаб» (ТОО «qBots»)' },
       },
     },
     contactBanner: {
@@ -341,7 +370,7 @@ export const translations: Record<Language, TranslationSchema> = {
       sections: 'Разделы',
       contacts: 'Контакты',
       address: 'Алматы, Кабдолова 22Б',
-      rights: '© qMed AI 2026 · ТОО «qBots»',
+      rights: '© {year} qMed AI. Все права защищены. ТОО «qBots»',
       documents: 'Документы',
       privacyPolicy: 'Политика конфиденциальности',
       publicOffer: 'Публичная оферта',
@@ -354,6 +383,9 @@ export const translations: Record<Language, TranslationSchema> = {
       namePlaceholder: 'Организация / ФИО',
       phonePlaceholder: 'Телефон',
       contextPlaceholder: 'Кратко: кто вы и какой вопрос хотите обсудить',
+      nameExampleClinic: 'Например: Городская поликлиника №21',
+      nameExamplePatient: 'Например: Айгерим Сапарова',
+      contextExample: 'Например: хотим подключить пациентов с АГ на участке',
       consentText: 'Нажимая кнопку, я даю согласие на сбор и обработку персональных данных',
       submitBtn: 'Отправить запрос',
       submitting: 'Отправка...',
@@ -377,14 +409,15 @@ export const translations: Record<Language, TranslationSchema> = {
         scenarios: 'Сценарийлер',
         faq: 'Сұрақ-жауап',
       },
-      requestDemo: 'Демо сұрау',
+      discuss: 'Енгізуді талқылау',
+      login: 'Кіру',
+      loginLong: 'Дәрігер кабинетіне кіру',
     },
     hero: {
       words: ['AI', 'АББ', 'Health', 'Мониторинг', 'Аналитика', 'МСАК', 'Қолдау', 'Бақылау'],
       subtitle: 'Пациент пен медициналық ұйымға арналған цифрлық платформа',
       description: 'qMed AI пациентке күнделікті бақылауда болуға, ал медициналық ұйымға – тәуекелдерді ертерек көріп, уақытылы әрекет етуге көмектеседі.',
       downloadApp: 'Қолданбаны жүктеу',
-      requestDemo: 'Демо-нұсқаны сұрау',
       patientsCount: 'пациент бізбен бірге',
       grants: {
         presidential: 'Президенттік грант',
@@ -422,7 +455,8 @@ export const translations: Record<Language, TranslationSchema> = {
       doctorTitle: 'Дәрігерге арналған ',
       doctorSpan: 'платформа',
       doctorText: 'Кездесулер арасындағы бақылаудың бірыңғай цифрлық ортасы: шашыраңқы кестелер, чаттар мен қоңыраулардың орнына пациенттер жағдайының құрылымдық бейнесі, тәуекел сигналдары, назар кезегі және қамту, учаскелер мен дәрігерлер бойынша аналитика.',
-      doctorBtn: 'Енгізуді талқылау',
+      watch: 'Көру',
+      pause: 'Кідірту',
       patientTitle: 'Пациентке арналған ',
       patientSpan: 'қолданба',
       patientText: 'Түсінікті күнделікті бағыт: қысқа чек-индер, көрсеткіштерді өзін-өзі бақылау, еске салулар және СӨС-кабинеттер — темекі шегу, алкоголь, тамақтану, белсенділік және эмоционалды денсаулық. Пациент кездесулер арасында жалғыз қалмайды.',
@@ -484,16 +518,18 @@ export const translations: Record<Language, TranslationSchema> = {
       home: 'Басты бет',
       all: 'Барлық жаңалықтар',
       readMore: 'Жаңалықты оқу',
-      minRead: 'мин оқу',
       share: 'Бөлісу:',
       copy: 'Сілтемені көшіру',
       copied: 'Көшірілді',
-      alsoOn: 'Жарияланым qBots блогында да орналастырылған:',
       other: 'Басқа ',
       otherSpan: 'жаңалықтар',
-      empty: 'Бұл санатта әзірге жаңалық жоқ',
-      filters: { all: 'Барлығы', grant: 'Гранттар', accel: 'Акселерация және резиденттік', expert: 'Сараптама' },
+      empty: 'Әзірге жаңалық жоқ',
+      showMore: 'Тағы көрсету',
+      loadError: 'Жаңалықтарды жүктеу мүмкін болмады',
+      articleError: 'Жаңалықты жүктеу мүмкін болмады',
+      retry: 'Қайталау',
     },
+    notFound: { title: 'Бет табылмады', text: 'Мұндай бет жоқ. Мекенжайы өзгерген болуы мүмкін.', home: 'Басты бетке' },
     recommendations: {
       title: 'Бізді ',
       titleSpan: 'ұсынады',
@@ -506,7 +542,7 @@ export const translations: Record<Language, TranslationSchema> = {
       zoomOut: 'Кішірейту',
       prev: 'Алдыңғы хат',
       next: 'Келесі хат',
-      heroLink: 'Бізді 4 медициналық ұйым ұсынады',
+      heroLink: 'Бізді ұсынатын медициналық ұйымдар',
       pagesShort: 'бет',
     },
     team: {
@@ -525,12 +561,20 @@ export const translations: Record<Language, TranslationSchema> = {
       number: '№',
       confirmed: 'Расталды',
       since: 'Тізілімде: {date} бастап',
+      validUntil: '{date} дейін жарамды',
+      openDocument: 'Құжатты ашу',
+      download: 'Жүктеп алу',
+      openNewTab: 'Жаңа қойындыда ашу',
+      zoomIn: 'Үлкейту',
+      zoomOut: 'Кішірейту',
       note: 'Пациенттердің деректері ҚР дербес деректер және ақпараттық қауіпсіздік туралы заңнамасына сәйкес өңделеді.',
       documents: {
         ib: { title: 'Ақпараттық қауіпсіздік сертификаты', description: 'Ақпараттық қауіпсіздік талаптарына сәйкестік сынақтарынан өтті' },
         registry: { title: 'Сенімді цифрлық объектілер тізілімі', description: 'qMed AI сенімді цифрлық объектілер тізіліміне енгізілген' },
         copyright: { title: 'Платформаға авторлық құқық', description: 'Авторлық құқық объектісіне құқықтарды мемлекеттік тіркеу туралы куәлік' },
         ktp: { title: 'Қазақстандық тауар өндірушілер тізілімі', description: 'qMed AI бағдарламалық жасақтамасы тізілімге енгізілген. Елішілік құндылық үлесі - 100%' },
+        aifc: { title: 'АХҚО-да (AIFC) тіркелу', description: 'qMed AI Group Ltd. жеке компаниясы «Астана» халықаралық қаржы орталығында тіркелген' },
+        astanaHub: { title: 'Astana Hub резиденттігі', description: '«Астана Хаб» технопаркінің қатысушысын тіркеу туралы куәлік («qBots» ЖШС)' },
       },
     },
     contactBanner: {
@@ -542,7 +586,7 @@ export const translations: Record<Language, TranslationSchema> = {
       sections: 'Бөлімдер',
       contacts: 'Байланыстар',
       address: 'Алматы, Қабдолов 22Б',
-      rights: '© qMed AI 2026 · «qBots» ЖШС',
+      rights: '© {year} qMed AI. Барлық құқықтар қорғалған. «qBots» ЖШС',
       documents: 'Құжаттар',
       privacyPolicy: 'Құпиялық саясаты',
       publicOffer: 'Жария оферта',
@@ -555,6 +599,9 @@ export const translations: Record<Language, TranslationSchema> = {
       namePlaceholder: 'Ұйым / Т.А.Ә.',
       phonePlaceholder: 'Телефон',
       contextPlaceholder: 'Қысқаша: сіз кемсіз және қандай сұрақты талқылағыңыз келеді',
+      nameExampleClinic: 'Мысалы: №21 қалалық емхана',
+      nameExamplePatient: 'Мысалы: Айгерім Сапарова',
+      contextExample: 'Мысалы: учаскедегі АГ бар пациенттерді қосқымыз келеді',
       consentText: 'Түймені басу арқылы мен жеке деректерді жинауға және өңдеуге келісім беремін',
       submitBtn: 'Сұранымды жіберу',
       submitting: 'Жіберілуде...',
@@ -578,14 +625,15 @@ export const translations: Record<Language, TranslationSchema> = {
         scenarios: 'Scenarios',
         faq: 'FAQ',
       },
-      requestDemo: 'Request a demo',
+      discuss: 'Discuss implementation',
+      login: 'Log in',
+      loginLong: 'Doctor portal login',
     },
     hero: {
       words: ['AI', 'DMP', 'Health', 'Monitoring', 'Analytics', 'PHC', 'Support', 'Control'],
       subtitle: 'Digital platform for patients and healthcare organizations',
       description: 'qMed AI helps patients stay monitored every day, while enabling healthcare organizations to detect risks early and respond in time.',
       downloadApp: 'Download app',
-      requestDemo: 'Request a demo',
       patientsCount: 'patients already with us',
       grants: {
         presidential: 'Presidential Grant',
@@ -623,7 +671,8 @@ export const translations: Record<Language, TranslationSchema> = {
       doctorTitle: 'Platform for ',
       doctorSpan: 'doctors',
       doctorText: 'A unified digital care environment: a structured view of patient health between visits, risk signals, an attention queue, and analytics across coverage, districts, and doctors — instead of scattered spreadsheets, chats, and calls.',
-      doctorBtn: 'Discuss implementation',
+      watch: 'Watch',
+      pause: 'Pause',
       patientTitle: 'App for ',
       patientSpan: 'patients',
       patientText: 'A clear daily routine: short check-ins, vital sign self-monitoring, reminders, and healthy lifestyle hubs — smoking, alcohol, nutrition, physical activity, and mental wellbeing. Patients are never left alone between visits.',
@@ -685,16 +734,18 @@ export const translations: Record<Language, TranslationSchema> = {
       home: 'Home',
       all: 'All news',
       readMore: 'Read more',
-      minRead: 'min read',
       share: 'Share:',
       copy: 'Copy link',
       copied: 'Copied',
-      alsoOn: 'Also published in the qBots blog on',
       other: 'More ',
       otherSpan: 'news',
-      empty: 'No news in this category yet',
-      filters: { all: 'All', grant: 'Grants', accel: 'Acceleration & residency', expert: 'Expertise' },
+      empty: 'No news yet',
+      showMore: 'Show more',
+      loadError: 'Failed to load news',
+      articleError: 'Failed to load the article',
+      retry: 'Try again',
     },
+    notFound: { title: 'Page not found', text: 'This page doesn’t exist. The address may have changed.', home: 'Go to homepage' },
     recommendations: {
       title: 'Recommended by ',
       titleSpan: 'healthcare organizations',
@@ -707,7 +758,7 @@ export const translations: Record<Language, TranslationSchema> = {
       zoomOut: 'Zoom out',
       prev: 'Previous letter',
       next: 'Next letter',
-      heroLink: 'Recommended by 4 healthcare organizations',
+      heroLink: 'Recommended by healthcare organizations',
       pagesShort: 'pages',
     },
     team: {
@@ -726,12 +777,20 @@ export const translations: Record<Language, TranslationSchema> = {
       number: 'No.',
       confirmed: 'Verified',
       since: 'Listed since {date}',
+      validUntil: 'Valid until {date}',
+      openDocument: 'View document',
+      download: 'Download',
+      openNewTab: 'Open in new tab',
+      zoomIn: 'Zoom in',
+      zoomOut: 'Zoom out',
       note: 'Patient data is processed in line with Kazakhstan’s personal data and information security legislation.',
       documents: {
         ib: { title: 'Information security certificate', description: 'Passed information security compliance testing' },
         registry: { title: 'Registry of trusted digital objects', description: 'qMed AI is listed in the registry of trusted digital objects' },
         copyright: { title: 'Platform copyright', description: 'Certificate of state registration of copyright' },
         ktp: { title: 'Register of Kazakhstani manufacturers', description: 'qMed AI software is listed in the register. In-country value share: 100%' },
+        aifc: { title: 'AIFC registration', description: 'Private company qMed AI Group Ltd. is registered in the Astana International Financial Centre' },
+        astanaHub: { title: 'Astana Hub residency', description: 'Certificate of registration as a participant of Astana Hub technopark (qBots LLP)' },
       },
     },
     contactBanner: {
@@ -743,7 +802,7 @@ export const translations: Record<Language, TranslationSchema> = {
       sections: 'Sections',
       contacts: 'Contacts',
       address: 'Almaty, Kabdolov St. 22B',
-      rights: '© qMed AI 2026 · qBots LLP',
+      rights: '© {year} qMed AI. All rights reserved. qBots LLP',
       documents: 'Documents',
       privacyPolicy: 'Privacy Policy',
       publicOffer: 'Public Offer',
@@ -756,6 +815,9 @@ export const translations: Record<Language, TranslationSchema> = {
       namePlaceholder: 'Organization / Full Name',
       phonePlaceholder: 'Phone number',
       contextPlaceholder: 'Briefly: who you are and what you would like to discuss',
+      nameExampleClinic: 'For example: City Polyclinic No. 21',
+      nameExamplePatient: 'For example: Aigerim Saparova',
+      contextExample: 'For example: we want to enrol patients with hypertension',
       consentText: 'By clicking the button, I consent to the collection and processing of personal data',
       submitBtn: 'Send request',
       submitting: 'Sending...',

@@ -6,24 +6,21 @@ const store = useAppStore()
 </script>
 
 <template>
-  <section class="relative overflow-hidden bg-white">
-
-
-    <div class="relative z-10 max-w-[1200px] mx-auto px-5 py-20">
-      <!-- Шапка -->
-      <div v-reveal class="reveal text-center">
-        <h2 class="text-3xl md:text-5xl font-bold mb-4">
-          {{ store.t.news.title }}<span class="text-primary">qMed AI</span>
-        </h2>
-        <p class="text-black/50">
-          {{ store.t.news.subtitle }}
-        </p>
+  <!-- «СМИ о qMed AI»: светлая секция, белые карточки сеткой на всю ширину -->
+  <section id="press" class="press section bg-tint">
+    <div class="wrap">
+      <div v-reveal>
+        <h2 class="t-h2">{{ store.t.news.title }}qMed AI</h2>
+        <p class="t-lead t-muted mt-3">{{ store.t.news.subtitle }}</p>
       </div>
-
-      <!-- Слайдер на мобиле / Сетка на десктопе -->
-      <div class="mt-12">
-        <PressCards />
-      </div>
+      <PressCards class="mt-10 lg:mt-14" />
     </div>
   </section>
 </template>
+
+<style scoped>
+/* Сразу после новостей на той же светлой полосе: второй верхний отступ не нужен */
+.bg-tint + .press {
+  padding-top: 0;
+}
+</style>

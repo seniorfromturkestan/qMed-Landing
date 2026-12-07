@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useAppStore } from '../stores/appStore'
 import { team } from '../data/team'
 
 const store = useAppStore()
 const t = computed(() => store.t.team)
 
+// Все 16 человек одной лентой, порядок как в данных
 const people = computed(() =>
   team.map((m) => ({
     id: m.id,
@@ -16,178 +17,281 @@ const people = computed(() =>
   })),
 )
 
-// ── Плавающая лента ─────────────────────────────────────────────
-// Список выведен дважды, поэтому прокрутка зациклена без шва.
-const SPEED = 36 // px в секунду
-const track = ref<HTMLElement | null>(null)
-let raf = 0
-let last = 0
-let pos = 0
-let inView = false
-let hovered = false
-let focused = false
-let resumeAt = 0
-let observer: IntersectionObserver | undefined
-const reduced =
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+/*
+ * Бесконечная лента: список выведен трижды, видимая позиция держится в средней копии.
+ * Крайние копии скрыты от чтения с экрана и фокуса. Прокрутка нативная, поэтому
+ * свайп, стрелки клавиатуры и инерция работают сами; автопрокрутка двигает scrollLeft.
+ */
+const COPIES = [0, 1, 2]
+const SPEED = 28 // px в секунду
 
-/** Пауза после действий пользователя, чтобы лента не спорила с пальцем или кнопкой */
-function hold(ms = 2500) {
-  resumeAt = performance.now() + ms
+const section = ref<HTMLElement | null>(null)
+const anchor = ref<HTMLElement | null>(null)
+const scroller = ref<HTMLElement | null>(null)
+
+const pause = { hover: false, focus: false, touch: false, button: false, offscreen: true, reduced: false }
+let pos = 0
+let last = 0
+let raf = 0
+let touchTimer: number | undefined
+let idleTimer: number | undefined
+let io: IntersectionObserver | undefined
+let motionQuery: MediaQueryList | undefined
+
+const count = () => people.value.length
+/** Ширина одной копии списка */
+function setWidth() {
+  const el = scroller.value
+  if (!el || el.children.length < count() * 2) return 0
+  return (el.children[count()] as HTMLElement).offsetLeft - (el.children[0] as HTMLElement).offsetLeft
+}
+/** Шаг кнопок: карточка плюс промежуток */
+function step() {
+  const el = scroller.value
+  if (!el || el.children.length < 2) return 280
+  return (el.children[1] as HTMLElement).offsetLeft - (el.children[0] as HTMLElement).offsetLeft
+}
+/** Держим позицию в средней копии: перенос на целую копию незаметен */
+function normalize() {
+  const el = scroller.value
+  const w = setWidth()
+  if (!el || !w) return
+  let p = el.scrollLeft
+  while (p >= 2 * w) p -= w
+  while (p < w * 0.5) p += w
+  if (Math.abs(p - el.scrollLeft) > 0.5) el.scrollLeft = p
+  pos = el.scrollLeft
+}
+/** Первая карточка средней копии встаёт на левый край контейнера */
+function placeStart() {
+  const el = scroller.value
+  if (!el || !anchor.value) return
+  const offset = anchor.value.getBoundingClientRect().left - el.getBoundingClientRect().left
+  el.scrollLeft = (el.children[count()] as HTMLElement).offsetLeft - offset
+  pos = el.scrollLeft
 }
 
-function frame(now: number) {
-  raf = requestAnimationFrame(frame)
-  const el = track.value
-  const dt = Math.min(now - last, 64)
-  last = now
-  if (!el) return
-  if (hovered || focused || now < resumeAt) {
-    pos = el.scrollLeft
+const running = () =>
+  !pause.hover && !pause.focus && !pause.touch && !pause.button && !pause.offscreen && !pause.reduced && !document.hidden
+
+function tick(now: number) {
+  raf = requestAnimationFrame(tick)
+  const el = scroller.value
+  if (!el || !running()) {
+    last = 0
     return
   }
-  const half = el.scrollWidth / 2
-  pos += (SPEED * dt) / 1000
-  if (pos >= half) pos -= half
-  el.scrollLeft = pos
+  if (last) {
+    // Ленту сдвинули рукой - продолжаем с нового места
+    if (Math.abs(el.scrollLeft - pos) > 2) pos = el.scrollLeft
+    pos += (SPEED * Math.min(now - last, 64)) / 1000
+    const w = setWidth()
+    if (w && pos >= 2 * w) pos -= w
+    el.scrollLeft = pos
+  } else {
+    pos = el.scrollLeft
+  }
+  last = now
 }
-
 function start() {
-  if (raf || reduced || !inView) return
-  last = performance.now()
-  pos = track.value?.scrollLeft ?? 0
-  raf = requestAnimationFrame(frame)
+  if (!raf) raf = requestAnimationFrame(tick)
 }
 function stop() {
   cancelAnimationFrame(raf)
   raf = 0
+  last = 0
 }
 
-function move(dir: 1 | -1) {
-  const el = track.value
+/** После ручной прокрутки (свайп, кнопки, клавиши) возвращаемся в среднюю копию */
+function onScroll() {
+  if (raf && running()) return
+  clearTimeout(idleTimer)
+  idleTimer = window.setTimeout(() => {
+    pause.button = false
+    if (!pause.touch) normalize()
+  }, 160)
+}
+
+function go(dir: 1 | -1) {
+  const el = scroller.value
   if (!el) return
-  hold()
-  const half = el.scrollWidth / 2
-  const step = (el.querySelector('li')?.offsetWidth ?? 236) * 2
-  if (dir < 0 && el.scrollLeft < step) el.scrollLeft += half
-  if (dir > 0 && el.scrollLeft >= half) el.scrollLeft -= half
-  el.scrollBy({ left: dir * step, behavior: reduced ? 'auto' : 'smooth' })
+  pause.button = true
+  normalize()
+  el.scrollBy({ left: dir * step(), behavior: pause.reduced ? 'auto' : 'smooth' })
+  onScroll()
 }
 
-function setHovered(v: boolean) {
-  hovered = v
-}
-function setFocused(v: boolean) {
-  focused = v
-}
-function onFocus(e: FocusEvent) {
-  // Останавливаем только при фокусе с клавиатуры
-  setFocused((e.currentTarget as HTMLElement).matches(':focus-visible'))
-}
+// Мышь над лентой
 function onPointerEnter(e: PointerEvent) {
-  // На тач-экранах наведения нет: там паузу даёт касание
-  if (e.pointerType === 'mouse') setHovered(true)
+  if (e.pointerType === 'mouse') pause.hover = true
+}
+function onPointerLeave(e: PointerEvent) {
+  if (e.pointerType === 'mouse') pause.hover = false
+}
+// Касание: стоп, после отпускания продолжаем через 3 секунды
+function onTouchStart() {
+  clearTimeout(touchTimer)
+  pause.touch = true
+}
+function onTouchEnd() {
+  clearTimeout(touchTimer)
+  touchTimer = window.setTimeout(() => {
+    pause.touch = false
+    normalize()
+  }, 3000)
+}
+// Фокус с клавиатуры внутри блока (кнопки или сама лента)
+function onFocusIn(e: FocusEvent) {
+  const target = e.target as HTMLElement
+  if (target.matches(':focus-visible')) pause.focus = true
+}
+function onFocusOut(e: FocusEvent) {
+  if (!section.value?.contains(e.relatedTarget as Node | null)) pause.focus = false
+}
+
+function onMotionChange() {
+  pause.reduced = !!motionQuery?.matches
+}
+function onResize() {
+  normalize()
 }
 
 onMounted(() => {
-  observer = new IntersectionObserver(([entry]) => {
-    inView = entry.isIntersecting
-    if (inView) start()
+  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+  onMotionChange()
+  motionQuery.addEventListener('change', onMotionChange)
+  placeStart()
+  // Вне экрана лента стоит и не тратит кадры
+  io = new IntersectionObserver(([entry]) => {
+    pause.offscreen = !entry.isIntersecting
+    if (entry.isIntersecting) start()
     else stop()
   })
-  if (track.value) observer.observe(track.value)
+  if (scroller.value) io.observe(scroller.value)
+  window.addEventListener('resize', onResize)
 })
-onUnmounted(() => {
+onBeforeUnmount(() => {
   stop()
-  observer?.disconnect()
+  io?.disconnect()
+  motionQuery?.removeEventListener('change', onMotionChange)
+  window.removeEventListener('resize', onResize)
+  clearTimeout(touchTimer)
+  clearTimeout(idleTimer)
 })
+// Смена языка меняет высоту и ширину карточек: возвращаемся к началу
+watch(() => store.lang, () => nextTick(placeStart))
 </script>
 
 <template>
-  <section id="team" class="relative overflow-hidden bg-[#05070f] text-white scroll-mt-[70px]">
-    <!-- Фоновое свечение -->
-    <div aria-hidden="true" class="pointer-events-none absolute -right-40 -top-60 h-[560px] w-[560px] rounded-full bg-[radial-gradient(circle,rgba(27,89,248,0.5),transparent_65%)]" />
-    <div aria-hidden="true" class="pointer-events-none absolute -bottom-72 -left-52 h-[560px] w-[560px] rounded-full bg-[radial-gradient(circle,rgba(27,89,248,0.3),transparent_65%)]" />
-
-    <div class="relative z-10 pb-6 pt-14 md:pb-8 md:pt-16">
-      <div v-reveal class="reveal mx-auto flex max-w-container items-end justify-between gap-6 px-5">
-        <div>
-          <h2 class="mb-3 text-3xl font-bold md:text-5xl">
-            {{ t.title }}<span class="bg-gradient-to-r from-[#5c8bff] to-[#4fd1ff] bg-clip-text text-transparent">{{ t.titleSpan }}</span>{{ t.titleEnd }}
-          </h2>
-          <p class="max-w-2xl text-white/60">{{ t.subtitle }}</p>
+  <section id="team" ref="section" class="section overflow-x-clip" @focusin="onFocusIn" @focusout="onFocusOut">
+    <div class="wrap">
+      <div v-reveal class="flex flex-wrap items-end justify-between gap-x-6 gap-y-6">
+        <div ref="anchor" class="max-w-[720px]">
+          <h2 class="t-h2">{{ t.title }}{{ t.titleSpan }}{{ t.titleEnd }}</h2>
+          <p class="t-lead t-muted mt-3">{{ t.subtitle }}</p>
         </div>
-        <div class="hidden shrink-0 gap-3 sm:flex">
-          <button
-            v-for="dir in ([-1, 1] as const)"
-            :key="dir"
-            type="button"
-            :aria-label="dir < 0 ? t.prev : t.next"
-            class="flex h-12 w-12 items-center justify-center rounded-full border border-white/20 text-white/80 transition hover:border-primary hover:bg-primary hover:text-white"
-            @click="move(dir)"
-          >
-            <svg class="h-5 w-5" :class="dir < 0 ? 'rotate-180' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>
+        <div class="flex gap-2">
+          <button type="button" class="nav-btn" :aria-label="t.prev" @click="go(-1)">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+          <button type="button" class="nav-btn" :aria-label="t.next" @click="go(1)">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
           </button>
         </div>
       </div>
-
-      <!-- Лента -->
-      <div
-        ref="track"
-        tabindex="0"
-        role="region"
-        :aria-label="t.crumb"
-        class="team-track scrollbar-none mt-3 overflow-x-auto py-9 outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        @pointerenter="onPointerEnter"
-        @pointerleave="setHovered(false)"
-        @touchstart.passive="hold(4000)"
-        @touchend.passive="hold()"
-        @wheel.passive="hold()"
-        @focus="onFocus"
-        @blur="setFocused(false)"
-      >
-        <ul class="flex w-max">
-          <template v-for="copy in [1, 2]" :key="copy">
-            <li
-              v-for="p in people"
-              :key="`${copy}-${p.id}`"
-              :aria-hidden="copy === 2"
-              class="w-[196px] shrink-0 pr-4 md:w-[236px] md:pr-5"
-            >
-              <article class="group relative aspect-[4/5] overflow-hidden rounded-[20px] border border-white/10 bg-white/[0.04] transition duration-500 ease-out hover:-translate-y-1.5 hover:border-primary/70 hover:shadow-[0_8px_26px_rgba(27,89,248,0.45)]">
-                <img
-                  :src="p.photo"
-                  :alt="p.name"
-                  width="480"
-                  height="600"
-                  loading="lazy"
-                  draggable="false"
-                  class="absolute inset-0 h-full w-full object-cover transition duration-700 ease-out group-hover:scale-105"
-                />
-                <div class="absolute inset-0 bg-gradient-to-t from-[#05070f] via-[#05070f]/45 via-40% to-transparent" />
-                <div v-if="p.bio" class="absolute inset-0 bg-gradient-to-t from-[#05070f] via-[#05070f]/55 to-transparent opacity-0 transition duration-500 group-hover:opacity-100" />
-                <div class="absolute inset-x-4 bottom-4">
-                  <h3 class="text-base font-bold leading-tight">{{ p.name }}</h3>
-                  <p class="mt-1 text-[13px] font-semibold text-[#9dbaff]">{{ p.role }}</p>
-                  <!-- Биография раскрывается при наведении -->
-                  <div v-if="p.bio" class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-500 ease-out group-hover:grid-rows-[1fr]">
-                    <p class="overflow-hidden text-xs leading-relaxed text-white/80">
-                      <span class="block pt-2">{{ p.bio }}</span>
-                    </p>
-                  </div>
-                </div>
-              </article>
-            </li>
-          </template>
-        </ul>
-      </div>
     </div>
+
+    <!-- Лента на всю ширину окна -->
+    <ul
+      ref="scroller"
+      v-reveal.group
+      class="ribbon scrollbar-none mt-10 lg:mt-14"
+      tabindex="0"
+      :aria-label="t.title + t.titleSpan + t.titleEnd"
+      @scroll.passive="onScroll"
+      @pointerenter="onPointerEnter"
+      @pointerleave="onPointerLeave"
+      @touchstart.passive="onTouchStart"
+      @touchend.passive="onTouchEnd"
+      @touchcancel.passive="onTouchEnd"
+    >
+      <template v-for="copy in COPIES" :key="copy">
+        <li
+          v-for="p in people"
+          :key="`${copy}-${p.id}`"
+          class="person"
+          :aria-hidden="copy !== 1 ? 'true' : undefined"
+          :inert="copy !== 1"
+        >
+          <div class="aspect-[4/5] overflow-hidden rounded-[14px] bg-white">
+            <img :src="p.photo" :alt="copy === 1 ? p.name : ''" width="480" height="600" loading="lazy" draggable="false" class="h-full w-full object-cover" />
+          </div>
+          <div class="px-2 pb-2 pt-4">
+            <h3 class="person-name">{{ p.name }}</h3>
+            <p class="t-small mt-1 font-semibold text-ink/70">{{ p.role }}</p>
+            <p v-if="p.bio" class="t-small mt-2 text-ink/70">{{ p.bio }}</p>
+          </div>
+        </li>
+      </template>
+    </ul>
   </section>
 </template>
 
 <style scoped>
-.team-track {
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+.ribbon {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border-radius: 4px;
+}
+.ribbon:focus-visible {
+  outline-offset: -2px;
+}
+/* Карточка: портрет на бледно-голубой подложке */
+.person {
+  flex: 0 0 min(72vw, 260px);
+  padding: 8px;
+  border-radius: 20px;
+  background: #eef3ff;
+  user-select: none;
+}
+@media (min-width: 1024px) {
+  .ribbon {
+    gap: 24px;
+  }
+  .person {
+    flex-basis: 264px;
+  }
+}
+.person-name {
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+/* Кнопки «назад» и «вперёд»: зона 44 px и больше */
+.nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  border: 1px solid rgba(5, 7, 15, 0.2);
+  background: #fff;
+  color: #05070f;
+  transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+.nav-btn:hover {
+  border-color: #1b59f8;
+  color: #1b59f8;
+}
+.nav-btn:active {
+  background: #f4f7ff;
+  border-color: #0b2d8a;
+  color: #0b2d8a;
+  transform: scale(0.96);
 }
 </style>
